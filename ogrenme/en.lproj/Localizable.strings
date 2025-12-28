@@ -1,0 +1,214 @@
+/*
+  Localizable.strings
+  ogrenme
+
+  Created by Ozan Aktaş on 8.12.2025.
+*/
+
+// MARK: - Settings Screen
+"settings_title" = "Settings";
+"settings_appearance" = "Appearance";
+"settings_notifications" = "Notifications";
+"settings_language_region" = "Language & Region";
+"settings_games" = "Games";
+"settings_data_storage" = "Data & Storage";
+"settings_account" = "Account";
+"settings_about_app" = "About the App";
+
+// MARK: - Settings Options
+"settings_theme_light" = "Light";
+"settings_theme_dark" = "Dark";
+"settings_theme_auto" = "System";
+
+"settings_event_notifications" = "Event Notifications";
+"settings_announcement_notifications" = "Announcement Notifications";
+"settings_haptic_feedback" = "Haptic Feedback";
+
+"settings_cache_size" = "Cache Size:";
+"settings_clear_all_cache" = "Clear All Cache";
+
+"settings_sign_out" = "Sign Out";
+"settings_delete_account" = "Delete Account";
+"settings_open_settings" = "Open Settings";
+
+"settings_notification_status" = "Status:";
+"settings_notification_enabled" = "On";
+"settings_notification_disabled" = "Off";
+"settings_notification_not_set" = "Not Set";
+"settings_notification_provisional" = "Provisional";
+"settings_notification_ephemeral" = "Ephemeral";
+"settings_notification_unknown" = "Unknown";
+
+"settings_email" = "Email:";
+"settings_user_id" = "User ID:";
+"settings_version" = "Version:";
+"settings_build" = "Build:";
+
+// MARK: - Alert Messages
+"settings_alert_sign_out_title" = "Sign Out";
+"settings_alert_sign_out_message" = "Are you sure you want to sign out?";
+
+"settings_alert_clear_cache_title" = "Clear Cache";
+"settings_alert_clear_cache_message" = "This will delete all cached data (including event images and news cache). This action cannot be undone.";
+
+"settings_alert_delete_account_title" = "Delete Account";
+"settings_alert_delete_account_message" = "Are you sure you want to delete your account? This will permanently remove your profile and all data. This action cannot be undone.";
+
+"settings_alert_cancel" = "Cancel";
+"settings_alert_clear" = "Clear";
+"settings_alert_delete" = "Delete";
+"settings_alert_sign_out_button" = "Sign Out";
+
+// MARK: - About Screen
+"about_title" = "About";
+"about_arkhaus" = "About Arkhaus";
+"about_quick_actions" = "Quick Actions";
+"about_join_community" = "Join the Community";
+"about_open_site" = "Open Website";
+"about_share" = "Share";
+"about_contact" = "Contact";
+"about_credits" = "Credits";
+"about_built_with_swiftui" = "Built with SwiftUI";
+"about_version_mvp" = "v%@ • MVP";
+
+// MARK: - Tab Bar
+"tab_home" = "Home";
+"tab_events" = "Events";
+"tab_profile" = "Profile";
+"tab_settings" = "Settings";
+"tab_about" = "About";
+"tab_admin" = "Admin";
+
+// MARK: - Home Screen
+"home_title" = "Home";
+"home_hero_subtitle" = "AI • Blockchain • Gaming";
+"home_hero_description" = "Discover events, build the future, and learn more about us.";
+"home_latest_announcements" = "Latest from Arkhaus";
+"home_announcements_title" = "Announcements";
+"home_announcements_empty" = "No announcements yet.";
+"home_announcements_add" = "Add";
+"home_community_news" = "Community News";
+"home_read_latest_news" = "Read Latest News";
+"home_quick_actions" = "Quick Actions";
+"home_explore_events" = "Explore Events";
+"home_update_profile" = "Update Profile";
+"home_games" = "Games";
+"home_paddle_game" = "Paddle Game";
+"home_paddle_game_subtitle" = "Classic mini game";
+
+"wordquiz_title" = "Word Quiz";
+"wordquiz_subtitle" = "Pick a category and solve the word!";
+"wordquiz_wrong_guesses" = "Wrong Guesses";
+"wordquiz_guess_placeholder" = "Type your guess…";
+"wordquiz_submit" = "Submit";
+"wordquiz_attempts_format" = "Attempts: %d/3";
+"wordquiz_hints_format" = "Hints: %d";
+"wordquiz_won" = "You won!";
+"wordquiz_lost" = "You lost";
+"wordquiz_correct_answer" = "Correct Answer";
+"wordquiz_play_again" = "Play Again";
+"wordquiz_close" = "Close";
+"wordquiz_hint" = "Hint";
+"wordquiz_delete" = "Delete";
+"wordquiz_clear" = "Clear";
+"wordquiz_explanation_title" = "Explanation";
+"wordquiz_exit_title" = "Exit game?";
+"wordquiz_exit_message" = "Your current progress will be lost.";
+"wordquiz_exit_confirm" = "Exit";
+
+// MARK: - About Screen Details
+"about_what_is_title" = "What is Arkhaus";
+"about_why_name_title" = "Why Arkhaus?";
+"about_who_we_are_title" = "Who We Are";
+"about_mission_title" = "Our Mission";
+"about_brand_voice_title" = "Brand Voice";
+"about_show" = "Show";
+"about_hide" = "Hide";
+
+// MARK: - Events Screen
+"events_title" = "Events";
+"events_published" = "Published";
+"events_drafts" = "Drafts";
+"events_no_events" = "No events yet";
+"events_loading" = "Loading events...";
+"events_error" = "Something went wrong while loading events";
+"events_add_event" = "Add Event";
+"events_push_notification" = "Send Notification";
+"events_add_event_accessibility" = "Add a new event";
+"events_test_notification_accessibility" = "Send a test notification";
+"events_new_event_notification_title" = "New Event";
+"events_new_event_notification_body" = "A new event has been added to the calendar.";
+"events_view_on_luma" = "View on Luma";
+"events_open_link" = "Open Link";
+"events_deleting" = "Deleting…";
+"events_delete" = "Delete";
+"events_delete_confirm_title" = "Are you sure?";
+"events_delete_confirm_button" = "Yes, delete";
+"events_delete_confirm_cancel" = "Cancel";
+"events_delete_confirm_message" = "You are about to delete \"%@\".";
+"events_calendar_alert_title" = "Calendar";
+"events_calendar_ok" = "OK";
+"events_calendar_no_date" = "This event has no date information.";
+"events_calendar_no_access" = "Calendar access failed: %@";
+"events_calendar_permission_denied" = "Calendar permission was not granted.";
+"events_calendar_added" = "Event added to Apple Calendar.";
+"events_calendar_save_failed" = "Save failed: %@";
+"events_detail_title" = "Event";
+"events_detail_close" = "Close";
+
+// MARK: - Profile Screen
+"profile_title" = "Profile";
+"profile_edit" = "Edit";
+"profile_save" = "Save";
+"profile_cancel" = "Cancel";
+"profile_done" = "Done";
+"profile_basic_info" = "Basic Info";
+"profile_contact" = "Contact";
+"profile_social_links" = "Social Links";
+"profile_bio" = "Bio";
+"profile_interests" = "Interests";
+"profile_full_name_placeholder" = "Full Name";
+"profile_email_placeholder" = "Email";
+"profile_note_placeholder" = "Note (optional)";
+"profile_phone_placeholder" = "Phone";
+"profile_location_placeholder" = "Location (City, Country)";
+"profile_linkedin_placeholder" = "LinkedIn URL";
+"profile_github_placeholder" = "GitHub URL";
+"profile_discord_placeholder" = "Discord (username or invite URL)";
+"profile_bio_placeholder" = "Tell us about yourself (max 160 chars)";
+"profile_change_photo" = "Change Profile Photo";
+"profile_sign_out" = "Sign Out";
+"profile_sign_out_confirm_title" = "Are you sure?";
+"profile_sign_out_confirm_button" = "Yes, sign out";
+"profile_sign_out_confirm_message" = "You will sign out on this device.";
+"profile_not_logged_in" = "Not signed in";
+"profile_login_prompt" = "Please sign in to edit your profile.";
+"profile_your_name" = "Your name";
+"profile_default_email" = "you@example.com";
+"profile_interests_prompt" = "Add interests to personalize your profile.";
+"profile_linkedin" = "LinkedIn";
+"profile_github" = "GitHub";
+"profile_discord" = "Discord";
+
+// MARK: - Admin Screen
+"admin_title" = "Admin Panel";
+"admin_create_event" = "Create Event";
+"admin_manage_users" = "Manage Users";
+"admin_announcements" = "Announcements";
+"admin_settings" = "Admin Settings";
+
+// MARK: - Common
+"common_loading" = "Loading...";
+"common_error" = "Error";
+"common_ok" = "OK";
+"common_cancel" = "Cancel";
+"common_back" = "Back";
+"common_done" = "Done";
+"common_save" = "Save";
+"common_delete" = "Delete";
+"common_close" = "Close";
+
+"wordquiz_difficulty_title" = "Difficulty";
+"wordquiz_difficulty_easy" = "Easy";
+"wordquiz_difficulty_medium" = "Medium";
+"wordquiz_difficulty_hard" = "Hard";

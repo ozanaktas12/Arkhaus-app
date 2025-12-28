@@ -1,0 +1,10 @@
+1) MiniGameView.swift ve GameScene.swift dosyalarını projenize ekleyin.
+2) Ana ekranda mini oyunu göstermek için:
+   - Örneğin ContentView içinde istediğiniz yere:
+       MiniGameView()
+3) SpriteKit ekstra bir paket gerektirmez. iOS target’ınız 14+ ise çalışır.
+4) Oyun alanı şu an 300x400. İsterseniz MiniGameView içindeki frame’i değiştirin.
+5) Puan +1: top paddle’a her çarptığında.
+   Puan +5: yeşil bonus hedefe çarpınca. Hedefler 3 sn’de bir belirir, 5 sn sonra kaybolur.
+6) Kaybetme: top alt sensöre düşerse Game Over. Restart butonuna basınca oyun resetlenir.
+7) Paddle kontrolü: oyun alanında parmağı sağa-sola sürükleyin.

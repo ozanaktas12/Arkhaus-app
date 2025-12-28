@@ -1,0 +1,1105 @@
+[
+  {
+    "id": "b1",
+    "category": "blockchain_web3",
+    "prompt": "Bir blockchain işlemine imza atmak için kullanılan gizli anahtar türü.",
+    "answer": "PRIVATE KEY",
+    "hints": ["Cüzdan güvenliğiyle ilgilidir.", "Paylaşılmaması gerekir."],
+    "explanation": "Private key, bir cüzdanın varlıklarını harcayabilmesini sağlayan gizli anahtardır. Kimdeyse, cüzdanın kontrolü ondadır.",
+    "difficulty": 2
+  },
+  {
+    "id": "b2",
+    "category": "blockchain_web3",
+    "prompt": "Token'ların alınıp satıldığı, havuz mantığıyla çalışan merkeziyetsiz borsa (kısaltma).",
+    "answer": "DEX",
+    "hints": ["Uniswap gibi örnekleri vardır."],
+    "explanation": "DEX (Decentralized Exchange), alım-satımı akıllı kontratlarla yapan, genelde AMM ve likidite havuzları kullanan borsadır.",
+    "difficulty": 1
+  },
+  {
+    "id": "b3",
+    "category": "blockchain_web3",
+    "prompt": "Kodla yazılmış, koşullar gerçekleşince otomatik çalışan sözleşme.",
+    "answer": "SMART CONTRACT",
+    "hints": ["Ethereum ile çok anılır.", "Aracı ihtiyacını azaltır."],
+    "explanation": "Smart contract, blokzincir üzerinde çalışan programdır. Kurallar sağlanınca otomatik çalışır ve sonucu zincire yazar.",
+    "difficulty": 2
+  },
+  {
+    "id": "b4",
+    "category": "blockchain_web3",
+    "prompt": "Bir ağın işlem kapasitesini artırmak için kullanılan ikinci katman çözüm sınıfı.",
+    "answer": "LAYER 2",
+    "hints": ["Ölçeklenebilirlik ile ilgili.", "Rollup'lar bu sınıfta anılır."],
+    "explanation": "Layer 2 çözümleri, işlemleri ana zincirin dışında daha verimli işleyip sonucu ana zincire taşır; ücretleri düşürür, hızı artırır.",
+    "difficulty": 3
+  },
+  {
+    "id": "b5",
+    "category": "blockchain_web3",
+    "prompt": "Bir işlemi ağa ekletmek için ödenen işlem ücreti (genel isim).",
+    "answer": "GAS",
+    "hints": ["Yoğunluk artınca pahalanabilir."],
+    "explanation": "Gas, işlem hesaplama maliyetini temsil eder. Ağ yoğunken gas yükselir, işlem hızlandırmak için daha fazla ödenebilir.",
+    "difficulty": 1
+  },
+  {
+    "id": "b6",
+    "category": "blockchain_web3",
+    "prompt": "Benzersiz dijital varlıkları temsil eden token standardı sınıfı (genel isim).",
+    "answer": "NFT",
+    "hints": ["Koleksiyonlar buna örnektir."],
+    "explanation": "NFT (Non-Fungible Token), her biri benzersiz olan tokenlardır. Koleksiyon, oyun item'ı, üyelik gibi kullanım alanları vardır.",
+    "difficulty": 1
+  },
+  {
+    "id": "b7",
+    "category": "blockchain_web3",
+    "prompt": "Bir projenin token dağıtımını ücretsiz/şartlı şekilde kullanıcıya yapması.",
+    "answer": "AIR DROP",
+    "hints": ["Bazen görev yapman gerekir."],
+    "explanation": "Airdrop, tokenların ücretsiz veya belirli koşulları sağlayan kullanıcılara dağıtılmasıdır. Topluluk büyütmede sık kullanılır.",
+    "difficulty": 1
+  },
+  {
+    "id": "b8",
+    "category": "blockchain_web3",
+    "prompt": "Token'ları kilitleyip ağ güvenliğine katkı sağlayarak ödül kazanma yöntemi (genel isim).",
+    "answer": "STAKING",
+    "hints": ["PoS ağlarda çok görülür."],
+    "explanation": "Staking, tokenları kilitleyerek doğrulayıcı/validator güvenliğine katkı sağlama ve karşılığında ödül alma sürecidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "b9",
+    "category": "blockchain_web3",
+    "prompt": "İki farklı blokzincir arasında varlık taşımaya yarayan yapı.",
+    "answer": "BRIDGE",
+    "hints": ["Cross-chain"],
+    "explanation": "Bridge, zincirler arası varlık transferi sağlar. Genelde varlığı kilitleyip hedef zincirde temsil tokenı basar.",
+    "difficulty": 2
+  },
+  {
+    "id": "b10",
+    "category": "blockchain_web3",
+    "prompt": "Zincir dışı veriyi (ör. fiyat) akıllı kontrata güvenli şekilde taşıyan servis.",
+    "answer": "ORACLE",
+    "hints": ["Chainlink örnektir."],
+    "explanation": "Oracle, blokzincirin kendi başına bilemeyeceği verileri (fiyat, hava durumu vb.) kontratlara sağlayan veri katmanıdır.",
+    "difficulty": 2
+  },
+  {
+    "id": "b11",
+    "category": "blockchain_web3",
+    "prompt": "Topluluk oylarıyla yönetilen, zincir üstü yönetişim yapısı (kısaltma).",
+    "answer": "DAO",
+    "hints": ["Governance"],
+    "explanation": "DAO (Decentralized Autonomous Organization), kararların token/oy mekanizmasıyla alındığı, kuralların kontratla uygulandığı organizasyondur.",
+    "difficulty": 2
+  },
+  {
+    "id": "b12",
+    "category": "blockchain_web3",
+    "prompt": "AMM borsalarda token takası için kullanılan, iki tokenın bulunduğu havuz yapısı.",
+    "answer": "LIQUIDITY POOL",
+    "hints": ["LP token"],
+    "explanation": "Likidite havuzu, iki (veya daha fazla) tokenı içerir. Takaslar havuzdan yapılır; sağlayıcılar ücretlerden pay alır.",
+    "difficulty": 2
+  },
+  {
+    "id": "b13",
+    "category": "blockchain_web3",
+    "prompt": "Cüzdanı kurtarmak için kullanılan 12/24 kelimelik kurtarma ifadesi.",
+    "answer": "SEED PHRASE",
+    "hints": ["Asla paylaşılmaz."],
+    "explanation": "Seed phrase, cüzdanın ana erişim anahtarıdır. Bunu bilen biri cüzdanı başka cihazda geri yükleyebilir.",
+    "difficulty": 1
+  },
+  {
+    "id": "b14",
+    "category": "blockchain_web3",
+    "prompt": "Bir işlemi onaylamak için birden fazla imza gerektiren cüzdan tipi (kısa).",
+    "answer": "MULTISIG",
+    "hints": ["2/3 gibi"],
+    "explanation": "Multi-sig cüzdanlar, tek kişinin hatası/çalınması riskini azaltır. İşlem için birden fazla imza gerekir.",
+    "difficulty": 2
+  },
+  {
+    "id": "b15",
+    "category": "blockchain_web3",
+    "prompt": "Bir rollup türü: ispatlarla (proof) doğruluk sağlayan ikinci katman yaklaşımı (kısa).",
+    "answer": "ZK ROLLUP",
+    "hints": ["Zero-knowledge"],
+    "explanation": "ZK Rollup, işlemleri L2'de toplar ve ana zincire kriptografik ispat (proof) ile doğruluğu kanıtlar.",
+    "difficulty": 3
+  },
+
+  {
+    "id": "a1",
+    "category": "ai",
+    "prompt": "Sinir ağlarında hatayı geriye doğru yayarak ağırlıkları güncelleme yöntemi (kısa).",
+    "answer": "BACKPROP",
+    "hints": ["Türev/gradient ile ilgilidir.", "Eğitim aşamasında kullanılır."],
+    "explanation": "Backpropagation, hatayı katmanlar boyunca geriye taşıyıp türevlerle ağırlıkları güncelleme sürecidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "a2",
+    "category": "ai",
+    "prompt": "Modelin eğitim verisine fazla uyup genelleme yapamaması.",
+    "answer": "OVERFITTING",
+    "hints": ["Validation performansı düşebilir.", "Regularization ile azaltılabilir."],
+    "explanation": "Overfitting olduğunda model eğitimde çok iyi, gerçek dünyada kötü performans gösterebilir. Dropout, early stopping gibi yöntemler yardımcı olur.",
+    "difficulty": 2
+  },
+  {
+    "id": "a3",
+    "category": "ai",
+    "prompt": "Veri etiketlenmemişken örüntü bulmaya çalışan öğrenme türü.",
+    "answer": "UNSUPERVISED",
+    "hints": ["Clustering örnek verilebilir."],
+    "explanation": "Unsupervised learning, etiket olmadan verideki yapıları keşfeder. K-means ile kümelenme buna örnektir.",
+    "difficulty": 1
+  },
+  {
+    "id": "a4",
+    "category": "ai",
+    "prompt": "Bir kelime/ögeyi sayı vektörüne dönüştürerek temsil etme yaklaşımı.",
+    "answer": "EMBEDDING",
+    "hints": ["NLP'de çok kullanılır.", "Benzer anlamlar yakın vektörler verir."],
+    "explanation": "Embedding, kavramları vektör uzayında temsil eder. Benzer anlamlı kelimeler vektör uzayında birbirine yakın olur.",
+    "difficulty": 2
+  },
+  {
+    "id": "a5",
+    "category": "ai",
+    "prompt": "Modern dil modellerinde çok kullanılan mimari: self-attention üzerine kurulu yapı.",
+    "answer": "TRANSFORMER",
+    "hints": ["BERT, GPT"],
+    "explanation": "Transformer, RNN yerine attention ile bağlam kurar; paralel hesaplama sayesinde büyük ölçekli eğitimde çok verimlidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "a6",
+    "category": "ai",
+    "prompt": "Modelin girdideki önemli kısımlara daha fazla ağırlık vermesini sağlayan mekanizma.",
+    "answer": "ATTENTION",
+    "hints": ["Ağırlıklandırma"],
+    "explanation": "Attention, her tokenın diğer tokenlara ne kadar bakacağını belirleyen ağırlıklar üretir; bağlam yakalamayı kolaylaştırır.",
+    "difficulty": 2
+  },
+  {
+    "id": "a7",
+    "category": "ai",
+    "prompt": "Negatif değerleri 0'a kırpan aktivasyon fonksiyonu (kısa).",
+    "answer": "RELU",
+    "hints": ["max(0, x)"],
+    "explanation": "ReLU, derin ağlarda öğrenmeyi kolaylaştırır ve vanishing gradient sorununu azaltmaya yardımcı olur.",
+    "difficulty": 1
+  },
+  {
+    "id": "a8",
+    "category": "ai",
+    "prompt": "Kayıp fonksiyonunun parametrelere göre türevi; optimizasyonda yön bilgisi.",
+    "answer": "GRADIENT",
+    "hints": ["Eğim"],
+    "explanation": "Gradient, hatayı azaltmak için ağırlıkları hangi yönde ne kadar değiştireceğimizi söyler. Gradient descent bunun üzerine kurulur.",
+    "difficulty": 1
+  },
+  {
+    "id": "a9",
+    "category": "ai",
+    "prompt": "Eğitilmiş modelle yeni çıktı üretme/tahmin yapma süreci.",
+    "answer": "INFERENCE",
+    "hints": ["Training değil"],
+    "explanation": "Inference, eğitim bittikten sonra modelin gerçek kullanım aşamasıdır; kullanıcı girdisine karşılık çıktı üretir.",
+    "difficulty": 1
+  },
+  {
+    "id": "a10",
+    "category": "ai",
+    "prompt": "Önceden eğitilmiş modeli belirli bir göreve uyarlamak için yeniden eğitme (kısa).",
+    "answer": "FINE TUNING",
+    "hints": ["Transfer learning"],
+    "explanation": "Fine-tuning, temel modelin bilgisi korunarak daha küçük bir veriyle hedef görev için ayarlanmasıdır.",
+    "difficulty": 2
+  },
+  {
+    "id": "a11",
+    "category": "ai",
+    "prompt": "Metni modele girmeden önce parçalara ayırma süreci (token üretme).",
+    "answer": "TOKENIZATION",
+    "hints": ["Subword"],
+    "explanation": "Tokenization, metni tokenlara böler. LLM'ler metni harf harf değil token bazında işler.",
+    "difficulty": 2
+  },
+  {
+    "id": "a12",
+    "category": "ai",
+    "prompt": "Bir LLM'in aynı anda dikkate alabileceği maksimum bağlam uzunluğu.",
+    "answer": "CONTEXT WINDOW",
+    "hints": ["Context length"],
+    "explanation": "Context window, modelin tek seferde okuyabildiği token sayısını sınırlar. Uzunsa daha fazla geçmişi hatırlar.",
+    "difficulty": 2
+  },
+  {
+    "id": "a13",
+    "category": "ai",
+    "prompt": "Modelin gerçekte olmayan ama doğruymuş gibi uydurduğu cevap üretmesi.",
+    "answer": "HALLUCINATION",
+    "hints": ["Uydurma"],
+    "explanation": "Hallucination, LLM'in güvenle yanlış bilgi üretmesidir. Kaynak gösterme ve doğrulama (RAG) ile azaltılabilir.",
+    "difficulty": 2
+  },
+  {
+    "id": "a14",
+    "category": "ai",
+    "prompt": "Ham veriyi modele uygun hale getirmek için temizleme/dönüştürme işlemleri (genel isim).",
+    "answer": "DATA PREPROCESSING",
+    "hints": ["Normalize, temizle"],
+    "explanation": "Data preprocessing, eksik değer, outlier, ölçekleme gibi adımları içerir. Model performansını ciddi etkiler.",
+    "difficulty": 2
+  },
+  {
+    "id": "a15",
+    "category": "ai",
+    "prompt": "Eğitimde aynı anda işlenen örnek sayısı (mini-batch boyutu).",
+    "answer": "BATCH SIZE",
+    "hints": ["16, 32, 64"],
+    "explanation": "Batch size, bir adımda kaç örnekle gradient hesaplanacağını belirler. Çok büyük/çok küçük değerler eğitimi etkiler.",
+    "difficulty": 2
+  },
+
+  {
+    "id": "g1",
+    "category": "gaming",
+    "prompt": "Oyuncunun kontrol ettiği ana karakter.",
+    "answer": "PROTAGONIST",
+    "hints": ["Hikayenin merkezindedir.", "Karşıtı antagonisttir."],
+    "explanation": "Protagonist, hikayenin ana karakteridir. Oyuncu çoğu oyunda protagonist rolündedir.",
+    "difficulty": 1
+  },
+  {
+    "id": "g2",
+    "category": "gaming",
+    "prompt": "Oyunda bir şeyleri sürekli geliştirme, seviye atlama ve daha iyi ekipman alma döngüsü.",
+    "answer": "PROGRESSION",
+    "hints": ["RPG türünde çok görülür.", "Level up ile birlikte anılır."],
+    "explanation": "Progression, oyuncuyu oyunda tutan gelişim hissidir: level, skill, ekipman ve içerik açma gibi.",
+    "difficulty": 2
+  },
+  {
+    "id": "g3",
+    "category": "gaming",
+    "prompt": "Oyuncunun iyi hissetmesi için verilen; puan, rozet, günlük görev gibi sistemlerin genel adı.",
+    "answer": "GAMIFICATION",
+    "hints": ["Motivasyonu artırır.", "Sadakat/engagement için kullanılır."],
+    "explanation": "Gamification, oyun dışı sistemlere oyun mekanikleri ekleyerek motivasyonu artırma yaklaşımıdır.",
+    "difficulty": 2
+  },
+  {
+    "id": "g4",
+    "category": "gaming",
+    "prompt": "First-person shooter türünün kısaltması.",
+    "answer": "FPS",
+    "hints": ["CS, Valorant gibi oyunlar."],
+    "explanation": "FPS, kameranın karakterin gözünden olduğu nişancı oyun türüdür (CS, Valorant gibi).",
+    "difficulty": 1
+  },
+  {
+    "id": "g5",
+    "category": "gaming",
+    "prompt": "Vuruşların çarpışma alanını temsil eden görünmez kutu (oyun geliştirme terimi).",
+    "answer": "HITBOX",
+    "hints": ["Collision"],
+    "explanation": "Hitbox, karakterin/nesnenin vurulabilir alanını belirler. Denge ve adalet hissi için kritik bir tasarım unsurudur.",
+    "difficulty": 2
+  },
+  {
+    "id": "g6",
+    "category": "gaming",
+    "prompt": "Oyuncunun öldükten sonra tekrar oyuna dönmesi (terim).",
+    "answer": "RESPAWN",
+    "hints": ["Spawn"],
+    "explanation": "Respawn, oyuncunun belirli bir noktada tekrar doğmasıdır. Süre/sistem oyunun temposunu etkiler.",
+    "difficulty": 1
+  },
+  {
+    "id": "g7",
+    "category": "gaming",
+    "prompt": "Oyuncuları benzer seviyedekilerle eşleştirme sistemi (genel isim).",
+    "answer": "MATCHMAKING",
+    "hints": ["Rank"],
+    "explanation": "Matchmaking, adil maçlar için oyuncuları performans/rank bilgisine göre eşleştirir.",
+    "difficulty": 2
+  },
+  {
+    "id": "g8",
+    "category": "gaming",
+    "prompt": "Oyuncunun gizli/puan bazlı derecesi: eşleştirme için kullanılan skor (kısa).",
+    "answer": "MMR",
+    "hints": ["Rating"],
+    "explanation": "MMR (Matchmaking Rating), sistemin oyuncu gücünü tahmin ettiği değerdir; eşleştirmede kullanılır.",
+    "difficulty": 2
+  },
+  {
+    "id": "g9",
+    "category": "gaming",
+    "prompt": "Bir yeteneğin tekrar kullanılabilmesi için bekleme süresi.",
+    "answer": "COOLDOWN",
+    "hints": ["Bekleme"],
+    "explanation": "Cooldown, yetenek spam'ini engeller ve karar vermeyi artırır. Tasarımda güç dengesi için önemlidir.",
+    "difficulty": 1
+  },
+  {
+    "id": "g10",
+    "category": "gaming",
+    "prompt": "Rastgelelik temelli oyun mekaniği (kısaltma).",
+    "answer": "RNG",
+    "hints": ["Random"],
+    "explanation": "RNG (Random Number Generator), loot drop, kritik vuruş gibi mekaniklerde rastgelelik yaratır.",
+    "difficulty": 1
+  },
+  {
+    "id": "g11",
+    "category": "gaming",
+    "prompt": "Bir karakteri/silahı zayıflatma dengesi güncellemesi (terim).",
+    "answer": "NERF",
+    "hints": ["Zayıflatma"],
+    "explanation": "Nerf, aşırı güçlü bir şeyi dengelemek için gücünü düşürmektir. Meta'yı değiştirebilir.",
+    "difficulty": 1
+  },
+  {
+    "id": "g12",
+    "category": "gaming",
+    "prompt": "Bir karakteri/silahı güçlendirme dengesi güncellemesi (terim).",
+    "answer": "BUFF",
+    "hints": ["Güçlendirme"],
+    "explanation": "Buff, zayıf kalan bir şeyi rekabetçi yapmak için güçlendirmektir. Denge güncellemelerinde çok görülür.",
+    "difficulty": 1
+  },
+
+  {
+    "id": "s1",
+    "category": "startup",
+    "prompt": "Yeni bir ürün fikrini en küçük çalışır haliyle test etmek için yapılan sürüm (kısaltma).",
+    "answer": "MVP",
+    "hints": ["Minimum Viable Product."],
+    "explanation": "MVP, en az özellik ile pazarda test yapmayı sağlar. Amaç hızlı geri bildirim alıp doğru yöne ilerlemektir.",
+    "difficulty": 1
+  },
+  {
+    "id": "s2",
+    "category": "startup",
+    "prompt": "Bir ürünün pazara uygunluğunu bulma süreci (kısa ifade).",
+    "answer": "PRODUCT MARKET FIT",
+    "hints": ["PMF olarak da denir.", "Talep ile ürünün uyuşması."],
+    "explanation": "Product-market fit, ürünün gerçek bir talebi karşıladığı noktadır. Büyüme bu noktadan sonra daha sağlıklı olur.",
+    "difficulty": 2
+  },
+  {
+    "id": "s3",
+    "category": "startup",
+    "prompt": "Bir şirketin tek seferde aldığı yatırım turu.",
+    "answer": "FUNDING ROUND",
+    "hints": ["Seed / Series A gibi türleri vardır."],
+    "explanation": "Funding round, şirketin belirli bir aşamada yatırım topladığı turdur. Değerleme, hisse oranı gibi konular burada belirlenir.",
+    "difficulty": 2
+  },
+  {
+    "id": "s4",
+    "category": "startup",
+    "prompt": "Şirketin elindeki nakitle ne kadar süre dayanabileceğini gösteren süre (terim).",
+    "answer": "RUNWAY",
+    "hints": ["Ay cinsinden"],
+    "explanation": "Runway, mevcut nakit ve burn rate'e göre şirketin kaç ay yaşayacağını gösterir. Planlama için kritiktir.",
+    "difficulty": 2
+  },
+  {
+    "id": "s5",
+    "category": "startup",
+    "prompt": "Ürün/stratejide yön değiştirerek yeni bir hipotezi deneme.",
+    "answer": "PIVOT",
+    "hints": ["Yön değiştirme"],
+    "explanation": "Pivot, eldeki veriye göre stratejiyi değiştirmektir. Aynı hedefe farklı yoldan gitmek gibi düşünebilirsin.",
+    "difficulty": 1
+  },
+  {
+    "id": "s6",
+    "category": "startup",
+    "prompt": "Şirketin aylık net nakit kaybı/harcama hızı (terim).",
+    "answer": "BURN RATE",
+    "hints": ["Cash"],
+    "explanation": "Burn rate, şirketin ayda ne kadar nakit tükettiğini gösterir. Runway hesaplamasının temelidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "s7",
+    "category": "startup",
+    "prompt": "Bir müşteriyi kazanmanın maliyeti (kısaltma).",
+    "answer": "CAC",
+    "hints": ["Customer Acquisition"],
+    "explanation": "CAC (Customer Acquisition Cost), pazarlama ve satış maliyetinin kazanılan müşteri sayısına bölünmesiyle hesaplanır.",
+    "difficulty": 2
+  },
+  {
+    "id": "s8",
+    "category": "startup",
+    "prompt": "Bir müşterinin yaşam boyu şirkete getirdiği toplam değer (kısaltma).",
+    "answer": "LTV",
+    "hints": ["Lifetime"],
+    "explanation": "LTV (Lifetime Value), müşterinin ortalama gelir ve kalma süresiyle hesaplanır. LTV > CAC olması sürdürülebilirlik için önemlidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "s9",
+    "category": "startup",
+    "prompt": "Yatırımın ana şartlarını (değerleme, haklar vb.) özetleyen doküman.",
+    "answer": "TERM SHEET",
+    "hints": ["VC"],
+    "explanation": "Term sheet, yatırımın temel şartlarını özetler. Hukuki anlaşma değil, pazarlık çerçevesini belirler.",
+    "difficulty": 3
+  },
+  {
+    "id": "s10",
+    "category": "startup",
+    "prompt": "Yeni kullanıcıyı ürüne alıştırma ve ilk değeri hızlı gösterme süreci.",
+    "answer": "ONBOARDING",
+    "hints": ["İlk deneyim"],
+    "explanation": "Onboarding, kullanıcıyı ürüne adapte eder. Aktivasyon metriklerini ciddi etkiler.",
+    "difficulty": 1
+  },
+  {
+    "id": "s11",
+    "category": "startup",
+    "prompt": "Erken aşamada kendi parasıyla yatırım yapan bireysel yatırımcı.",
+    "answer": "ANGEL INVESTOR",
+    "hints": ["Melek"],
+    "explanation": "Angel investor, genelde seed aşamasında yatırım yapar ve bazen mentorluk/bağlantı desteği de sağlar.",
+    "difficulty": 2
+  },
+  {
+    "id": "s12",
+    "category": "startup",
+    "prompt": "Ürünü pazara çıkarma ve büyütme planı (kısa ifade).",
+    "answer": "GO TO MARKET",
+    "hints": ["GTM"],
+    "explanation": "Go-to-market, hedef müşteri, kanal, fiyatlandırma ve satış stratejisini kapsar. Büyüme planının omurgasıdır.",
+    "difficulty": 2
+  },
+
+  {
+    "id": "f1",
+    "category": "finans",
+    "prompt": "Bir varlığın fiyatındaki hızlı iniş çıkışların ölçüsü.",
+    "answer": "VOLATILITY",
+    "hints": ["Risk ile ilişkilidir.", "Piyasada dalgalanma demektir."],
+    "explanation": "Volatility, fiyatın ne kadar dalgalandığını gösterir. Yüksek volatilite genelde yüksek risk demektir.",
+    "difficulty": 1
+  },
+  {
+    "id": "f2",
+    "category": "finans",
+    "prompt": "Bir şirketin borçlarını ödeyebilme gücüyle ilgili oranlardan biri: Kısa vadeli varlık / kısa vadeli borç.",
+    "answer": "CURRENT RATIO",
+    "hints": ["Likidite ile ilgilidir.", "Türkçede cari oran."],
+    "explanation": "Current ratio (cari oran), kısa vadeli ödeme gücünü gösterir. Çok düşükse risk, çok yüksekse verimsiz nakit olabilir.",
+    "difficulty": 3
+  },
+  {
+    "id": "f3",
+    "category": "finans",
+    "prompt": "Bir yatırımın belirli bir süre sonunda getirisini yüzdesel olarak ifade eden metrik (kısaltma).",
+    "answer": "ROI",
+    "hints": ["Return on Investment."],
+    "explanation": "ROI, kazanç/masraf oranını ölçer. Yatırımın verimli olup olmadığını hızlıca görmek için kullanılır.",
+    "difficulty": 1
+  },
+  {
+    "id": "f4",
+    "category": "finans",
+    "prompt": "Şirketin kârından ortaklara nakit olarak dağıttığı pay.",
+    "answer": "DIVIDEND",
+    "hints": ["Temettü"],
+    "explanation": "Dividend (temettü), şirketin kârından hissedarlara yapılan dağıtımdır. Düzenli temettü politikası yatırımcılar için önemlidir.",
+    "difficulty": 1
+  },
+  {
+    "id": "f5",
+    "category": "finans",
+    "prompt": "Genel fiyat seviyesinin zaman içinde artması.",
+    "answer": "INFLATION",
+    "hints": ["Enflasyon"],
+    "explanation": "Inflation, paranın satın alma gücünü düşürür. Yatırım ve faiz kararlarında temel değişkendir.",
+    "difficulty": 1
+  },
+  {
+    "id": "f6",
+    "category": "finans",
+    "prompt": "Bir endeksi takip eden, borsada alınıp satılabilen fon tipi (kısaltma).",
+    "answer": "ETF",
+    "hints": ["Exchange Traded"],
+    "explanation": "ETF, bir sepeti takip eden fon olup hisse gibi alınıp satılır. Çeşitlendirme için sık kullanılır.",
+    "difficulty": 1
+  },
+  {
+    "id": "f7",
+    "category": "finans",
+    "prompt": "Bir şirketin toplam piyasa değeri (kısa ifade).",
+    "answer": "MARKET CAP",
+    "hints": ["Hisse fiyatı × adet"],
+    "explanation": "Market cap, şirket değerini piyasadaki hisse fiyatı ve dolaşımdaki pay sayısı ile yaklaşıklar.",
+    "difficulty": 1
+  },
+  {
+    "id": "f8",
+    "category": "finans",
+    "prompt": "Fiyat/Kazanç oranı (P/E) için kullanılan ifade (boşluksuz).",
+    "answer": "PE RATIO",
+    "hints": ["Valuation"],
+    "explanation": "P/E (Price to Earnings) oranı, fiyatın kazanca göre pahalı/ucuz algısını gösterir; sektör ve büyüme beklentisiyle birlikte yorumlanır.",
+    "difficulty": 2
+  },
+  {
+    "id": "f9",
+    "category": "finans",
+    "prompt": "Bir hissenin piyasaya göre ne kadar oynak olduğunu ölçen katsayı.",
+    "answer": "BETA",
+    "hints": ["1'in üstü daha oynak"],
+    "explanation": "Beta, piyasa hareketlerine duyarlılığı gösterir. Beta>1 ise piyasanın üstünde dalgalanma eğilimi vardır.",
+    "difficulty": 2
+  },
+  {
+    "id": "f10",
+    "category": "finans",
+    "prompt": "Bir varlığın hızlıca nakde çevrilebilme kolaylığı (terim).",
+    "answer": "LIQUIDITY",
+    "hints": ["Likidite"],
+    "explanation": "Likidite yüksekse alım-satım kolaydır ve spread düşüktür. Düşük likidite fiyatı daha oynak yapabilir.",
+    "difficulty": 1
+  },
+  {
+    "id": "f11",
+    "category": "finans",
+    "prompt": "Faizin faize eklenmesiyle getirinin katlanarak büyümesi (terim).",
+    "answer": "COMPOUNDING",
+    "hints": ["Bileşik"],
+    "explanation": "Compounding (bileşik getiri), kazancın tekrar yatırıma eklenmesiyle büyümenin hızlanmasıdır. Uzun vadede çok etkilidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "f12",
+    "category": "finans",
+    "prompt": "Bir yatırımın zirveden dibe yaşadığı en büyük gerileme oranı (terim).",
+    "answer": "DRAWDOWN",
+    "hints": ["Peak-to-trough"],
+    "explanation": "Drawdown, risk ölçümünde kullanılır. Büyük drawdown, portföyün toparlanması için daha yüksek getiri gerektirir.",
+    "difficulty": 3
+  },
+
+  {
+    "id": "b16",
+    "category": "blockchain_web3",
+    "prompt": "Bir blok içindeki işlemleri özetleyen ağaç veri yapısı (kısa).",
+    "answer": "MERKLE TREE",
+    "hints": ["Veri bütünlüğü doğrulamada kullanılır.", "Hash'lerle kurulur."],
+    "explanation": "Merkle Tree, çok sayıda işlemi tek bir kök hash ile temsil eder; bir işlemin blokta yer aldığını kanıtlamayı kolaylaştırır.",
+    "difficulty": 3
+  },
+  {
+    "id": "b17",
+    "category": "blockchain_web3",
+    "prompt": "Veriyi sabit uzunlukta özetleyen kriptografik fonksiyon sonucu (genel terim).",
+    "answer": "HASH",
+    "hints": ["SHA-256 gibi örnekleri vardır."],
+    "explanation": "Hash, veriden tek yönlü şekilde türetilen özet değerdir; en ufak değişiklikte tamamen farklı bir sonuç üretir.",
+    "difficulty": 1
+  },
+  {
+    "id": "b18",
+    "category": "blockchain_web3",
+    "prompt": "Dağıtık ağda herkesin aynı duruma (state) nasıl karar verdiğini belirleyen mekanizma (genel terim).",
+    "answer": "CONSENSUS",
+    "hints": ["PoW / PoS örneklerdir."],
+    "explanation": "Consensus mekanizması, ağın tek bir doğru zincirde uzlaşmasını sağlar. Güvenlik ve merkeziyetsizlik ile yakından ilişkilidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "b19",
+    "category": "blockchain_web3",
+    "prompt": "PoS ağlarda blok öneren/onaylayan düğüm rolü (tek kelime).",
+    "answer": "VALIDATOR",
+    "hints": ["Stake ile çalışır."],
+    "explanation": "Validator, blok üretimine ve doğrulamaya katılan düğümdür. Yanlış davranırsa slash gibi cezalar olabilir.",
+    "difficulty": 2
+  },
+  {
+    "id": "b20",
+    "category": "blockchain_web3",
+    "prompt": "Gerçek kullanıcıların işlem yaptığı ana ağ (tek kelime).",
+    "answer": "MAINNET",
+    "hints": ["Test amaçlı olanın tersidir."],
+    "explanation": "Mainnet, gerçek değer taşıyan işlemlerin gerçekleştiği üretim ağıdır.",
+    "difficulty": 1
+  },
+  {
+    "id": "b21",
+    "category": "blockchain_web3",
+    "prompt": "Deneme ve geliştirme için kullanılan test ağı (tek kelime).",
+    "answer": "TESTNET",
+    "hints": ["Faucet ile coin alınabilir."],
+    "explanation": "Testnet, geliştiricilerin kontrat ve uygulamaları gerçek para riski olmadan test ettiği ağdır.",
+    "difficulty": 1
+  },
+
+  {
+    "id": "a16",
+    "category": "ai",
+    "prompt": "Girdi-çıktı etiketleriyle eğitilen öğrenme türü (tek kelime).",
+    "answer": "SUPERVISED",
+    "hints": ["Label vardır."],
+    "explanation": "Supervised learning, modelin doğru cevapları (etiketleri) görerek öğrenmesidir; sınıflandırma ve regresyon bu gruptadır.",
+    "difficulty": 1
+  },
+  {
+    "id": "a17",
+    "category": "ai",
+    "prompt": "Veriyi sınıflara ayırma problemi (genel isim).",
+    "answer": "CLASSIFICATION",
+    "hints": ["Spam / değil gibi."],
+    "explanation": "Classification, çıktının kategorik olduğu problemdir (ör. spam-spam değil).",
+    "difficulty": 1
+  },
+  {
+    "id": "a18",
+    "category": "ai",
+    "prompt": "Çıktının sayısal (sürekli) olduğu tahmin problemi (genel isim).",
+    "answer": "REGRESSION",
+    "hints": ["Fiyat tahmini gibi."],
+    "explanation": "Regression, sayısal bir değeri tahmin etmeye çalışır (ör. ev fiyatı).",
+    "difficulty": 1
+  },
+  {
+    "id": "a19",
+    "category": "ai",
+    "prompt": "Eğitimde bazı nöronları rastgele kapatarak overfitting'i azaltan teknik (tek kelime).",
+    "answer": "DROPOUT",
+    "hints": ["Regularization yöntemidir."],
+    "explanation": "Dropout, ağın ezber yapmasını azaltır ve genelleme performansını artırmaya yardımcı olur.",
+    "difficulty": 2
+  },
+  {
+    "id": "a20",
+    "category": "ai",
+    "prompt": "LLM'i dış kaynaklardan bilgi getirip cevap üretmeye yönlendiren yaklaşım (kısaltma).",
+    "answer": "RAG",
+    "hints": ["Retrieval + Generation."],
+    "explanation": "RAG (Retrieval-Augmented Generation), önce ilgili dokümanları getirir, sonra modele bağlam verip cevap ürettirir; halüsinasyonu azaltabilir.",
+    "difficulty": 3
+  },
+  {
+    "id": "a21",
+    "category": "ai",
+    "prompt": "Modelden iyi cevap almak için doğru talimat yazma pratiği (tek kelime).",
+    "answer": "PROMPTING",
+    "hints": ["Prompt engineering ile bağlantılı."],
+    "explanation": "Prompting, modele hedefi net anlatıp doğru format ve kısıtlarla çıktı almayı kolaylaştırır.",
+    "difficulty": 2
+  },
+
+  {
+    "id": "g13",
+    "category": "gaming",
+    "prompt": "Online oyunda komutun sunucuya gidip gelme gecikmesi (tek kelime).",
+    "answer": "LATENCY",
+    "hints": ["Ping ile ölçülür."],
+    "explanation": "Latency (ping), oyuncunun aksiyonunun sunucuya ulaşma süresidir; yüksek olursa gecikme hissi artar.",
+    "difficulty": 1
+  },
+  {
+    "id": "g14",
+    "category": "gaming",
+    "prompt": "Merminin anında hedefe ulaştığı, yol hesaplamayan ateşleme modeli (terim).",
+    "answer": "HITSCAN",
+    "hints": ["CS tarzı silahlarda görülür."],
+    "explanation": "Hitscan, mermiyi fiziksel olarak simüle etmez; tetiğe basınca bir ray ile anında isabet kontrolü yapılır.",
+    "difficulty": 2
+  },
+  {
+    "id": "g15",
+    "category": "gaming",
+    "prompt": "İçinden rastgele ödül çıkan, genelde kozmetik veren kutu sistemi (tek kelime).",
+    "answer": "LOOTBOX",
+    "hints": ["RNG ile çalışır."],
+    "explanation": "Lootbox, rastgele ödül mantığıyla çalışan kutu sistemidir; bazı ülkelerde düzenlemelere tabi olabilir.",
+    "difficulty": 2
+  },
+  {
+    "id": "g16",
+    "category": "gaming",
+    "prompt": "Bir oyunu en hızlı bitirmeye odaklanan oyun tarzı/akımı (tek kelime).",
+    "answer": "SPEEDRUN",
+    "hints": ["Glitch ve rota planı önemli."],
+    "explanation": "Speedrun, oyunu olabildiğince hızlı bitirmeyi hedefler; route ve mekanik ustalığı gerektirir.",
+    "difficulty": 2
+  },
+  {
+    "id": "g17",
+    "category": "gaming",
+    "prompt": "Güncellemede nelerin değiştiğini listeleyen notlar (boşluksuz).",
+    "answer": "PATCHNOTES",
+    "hints": ["Buff/nerf duyuruları içerir."],
+    "explanation": "Patch notes, oyuna gelen değişiklikleri (denge, bug fix, yeni içerik) açıklar.",
+    "difficulty": 1
+  },
+  {
+    "id": "g18",
+    "category": "gaming",
+    "prompt": "Oyuncuya özgürce keşif/deneme alanı bırakan oyun türü yaklaşımı (tek kelime).",
+    "answer": "SANDBOX",
+    "hints": ["Minecraft örnektir."],
+    "explanation": "Sandbox oyunlar, oyuncuya geniş özgürlük verir; hedefler oyuncu tarafından belirlenebilir.",
+    "difficulty": 1
+  },
+
+  {
+    "id": "s13",
+    "category": "startup",
+    "prompt": "Üründen ayrılan müşteri oranı (tek kelime).",
+    "answer": "CHURN",
+    "hints": ["Retention ile ters ilişkilidir."],
+    "explanation": "Churn, abonelik/ürün kullanan müşterilerin ayrılma oranını ifade eder; büyümeyi ciddi etkiler.",
+    "difficulty": 2
+  },
+  {
+    "id": "s14",
+    "category": "startup",
+    "prompt": "Kullanıcının üründe kalma oranı; elde tutma metriği (tek kelime).",
+    "answer": "RETENTION",
+    "hints": ["Cohort analizlerinde görülür."],
+    "explanation": "Retention, kullanıcıların belirli süre sonra hâlâ ürünü kullanıp kullanmadığını ölçer.",
+    "difficulty": 2
+  },
+  {
+    "id": "s15",
+    "category": "startup",
+    "prompt": "Yatırımcıya sunum yapılan slayt dosyası (boşluksuz).",
+    "answer": "PITCH DECK",
+    "hints": ["Problem-çözüm-pazar anlatır."],
+    "explanation": "Pitch deck, startup’ın hikayesini ve metriklerini yatırımcıya hızlı anlatan sunumdur.",
+    "difficulty": 1
+  },
+  {
+    "id": "s16",
+    "category": "startup",
+    "prompt": "Gelir ve maliyetlerin müşteri bazında sürdürülebilirliğini anlatan kavram (boşluksuz).",
+    "answer": "UNITE CONOMICS",
+    "hints": ["LTV ve CAC ile birlikte düşünülür."],
+    "explanation": "Unit economics, bir müşteri başına gelir-maliyet dengesini inceler; ölçeklenebilirlik için kritiktir.",
+    "difficulty": 3
+  },
+  {
+    "id": "s17",
+    "category": "startup",
+    "prompt": "Temel kullanım ücretsiz, ekstra özellikler ücretli iş modeli (tek kelime).",
+    "answer": "FREEMIUM",
+    "hints": ["Free + premium."],
+    "explanation": "Freemium modelinde ürünün bir kısmı ücretsizdir; gelir genelde premium özelliklere geçişten gelir.",
+    "difficulty": 1
+  },
+  {
+    "id": "s18",
+    "category": "startup",
+    "prompt": "Kullanıcının yeni kullanıcı getirmesiyle büyüme etkisi (tek kelime).",
+    "answer": "VIRALITY",
+    "hints": ["K-factor ile ölçülebilir."],
+    "explanation": "Virality, kullanıcıların başkalarını davet etmesiyle ürünün organik büyüme üretmesidir.",
+    "difficulty": 2
+  },
+
+  {
+    "id": "f13",
+    "category": "finans",
+    "prompt": "Riski azaltmak için farklı varlıklara yayarak yatırım yapma yaklaşımı (tek kelime).",
+    "answer": "DIVERSIFICATION",
+    "hints": ["Çeşitlendirme."],
+    "explanation": "Diversification, tek bir varlığa bağımlılığı azaltarak portföy riskini düşürmeyi hedefler.",
+    "difficulty": 2
+  },
+  {
+    "id": "f14",
+    "category": "finans",
+    "prompt": "Portföyde hisse/altın/nakit gibi oranları belirleme işi (boşluksuz).",
+    "answer": "ASSETALLOCATION",
+    "hints": ["Risk profiline göre değişir."],
+    "explanation": "Asset allocation, varlık sınıflarının portföydeki oranlarını belirler; getiriden çok riski de şekillendirir.",
+    "difficulty": 2
+  },
+  {
+    "id": "f15",
+    "category": "finans",
+    "prompt": "Bir işletmeye giren ve çıkan nakit hareketlerinin bütünü (boşluksuz).",
+    "answer": "CASHFLOW",
+    "hints": ["Nakit akışı."],
+    "explanation": "Cashflow, işletmenin operasyonel sağlığını gösterir; kâr eden şirket bile nakit akışı kötü ise zorlanabilir.",
+    "difficulty": 1
+  },
+  {
+    "id": "f16",
+    "category": "finans",
+    "prompt": "Merkez bankası kararlarıyla da şekillenen temel ekonomik değişken (boşluksuz).",
+    "answer": "INTEREST RATE",
+    "hints": ["Faiz."],
+    "explanation": "Interest rate, kredi maliyetini ve yatırım kararlarını etkiler; tahvil fiyatlarıyla da güçlü ilişkilidir.",
+    "difficulty": 1
+  },
+  {
+    "id": "f17",
+    "category": "finans",
+    "prompt": "Bir yatırımın sağladığı getiri oranı (tek kelime).",
+    "answer": "YIELD",
+    "hints": ["Tahvil/temettü bağlamında kullanılır."],
+    "explanation": "Yield, yatırımın getirisini oran olarak ifade eder; tahvillerde kupon/ fiyat ilişkisiyle değişir.",
+    "difficulty": 2
+  },
+  {
+    "id": "f18",
+    "category": "finans",
+    "prompt": "İki finansal oran veya getiri arasındaki farkı ifade eden terim (tek kelime).",
+    "answer": "SPREAD",
+    "hints": ["Bid-ask spread gibi."],
+    "explanation": "Spread, iki oran veya fiyat arasındaki farktır; piyasa likiditesi ve risk algısını yansıtabilir.",
+    "difficulty": 2
+  },
+
+  {
+    "id": "b22",
+    "category": "blockchain_web3",
+    "prompt": "Bir işlemin bloklara girmeden önce beklediği havuz (tek kelime).",
+    "answer": "MEMPOOL",
+    "hints": ["Pending işlemler burada durur."],
+    "explanation": "Mempool, ağda henüz bloğa dahil olmamış işlemlerin geçici olarak biriktiği alandır.",
+    "difficulty": 1
+  },
+  {
+    "id": "b23",
+    "category": "blockchain_web3",
+    "prompt": "Ethereum'da fungible (değiştirilebilir) token standardı (kısaltma).",
+    "answer": "ERC20",
+    "hints": ["USDT/USDC gibi tokenlar."],
+    "explanation": "ERC-20, Ethereum üzerinde değiştirilebilir tokenlar için en yaygın arayüz/standarttır.",
+    "difficulty": 1
+  },
+  {
+    "id": "b24",
+    "category": "blockchain_web3",
+    "prompt": "Ethereum'da NFT (benzersiz token) standardı (kısaltma).",
+    "answer": "ERC721",
+    "hints": ["Koleksiyon NFT'leri."],
+    "explanation": "ERC-721, her tokenın benzersiz olduğu NFT'ler için kullanılan standarttır.",
+    "difficulty": 2
+  },
+  {
+    "id": "b25",
+    "category": "blockchain_web3",
+    "prompt": "Bir işlemin artık geri alınamaz şekilde kesinleşmesi (tek kelime).",
+    "answer": "FINALITY",
+    "hints": ["Kesinleşme"],
+    "explanation": "Finality, işlemin yeterli onay/kanıt sonrası pratikte geri döndürülemez hale gelmesidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "b26",
+    "category": "blockchain_web3",
+    "prompt": "Cüzdanların akıllı kontrat gibi davranmasını hedefleyen yaklaşım (boşluksuz).",
+    "answer": "ACCOUNT ABSTRACTION",
+    "hints": ["Gas sponsorluğu / paymaster gibi fikirlerle anılır."],
+    "explanation": "Account abstraction, hesabın kurallarını kontrat mantığına taşıyarak daha esnek cüzdan deneyimleri (sosyal kurtarma, gas sponsorluğu vb.) amaçlar.",
+    "difficulty": 3
+  },
+
+  {
+    "id": "a22",
+    "category": "ai",
+    "prompt": "Kayıp fonksiyonunu azaltmak için parametreleri türev yönünde güncelleme algoritması (boşluksuz).",
+    "answer": "GRADIENT DESCENT",
+    "hints": ["Learning rate ile birlikte düşünülür."],
+    "explanation": "Gradient descent, kaybı azaltacak yönde küçük adımlarla ağırlıkları günceller; optimizasyonun temelidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "a23",
+    "category": "ai",
+    "prompt": "Validation performansı düşmeye başlayınca eğitimi durdurma tekniği (boşluksuz).",
+    "answer": "EARLY STOPPING",
+    "hints": ["Overfitting'i azaltabilir."],
+    "explanation": "Early stopping, modelin ezberlemeye başlamasını engellemek için eğitim sürecini erken keser.",
+    "difficulty": 2
+  },
+  {
+    "id": "a24",
+    "category": "ai",
+    "prompt": "Sınıflandırmada çıktı skorlarını olasılığa çeviren fonksiyon (kısa).",
+    "answer": "SOFTMAX",
+    "hints": ["Olasılıkların toplamı 1 olur."],
+    "explanation": "Softmax, çok sınıflı problemler için skorları olasılığa dönüştürür.",
+    "difficulty": 1
+  },
+  {
+    "id": "a25",
+    "category": "ai",
+    "prompt": "Dil modellerinde çıktı rastgeleliğini kontrol eden parametre (tek kelime).",
+    "answer": "TEMPERATURE",
+    "hints": ["Düşükse daha deterministik."],
+    "explanation": "Temperature, sampling dağılımını keskinleştirir veya düzleştirir; yaratıcılık/istikrar dengesini etkiler.",
+    "difficulty": 2
+  },
+  {
+    "id": "a26",
+    "category": "ai",
+    "prompt": "Özellik katkılarını Shapley değerleriyle açıklayan yöntem (kısaltma).",
+    "answer": "SHAP",
+    "hints": ["Explainability"],
+    "explanation": "SHAP, modelin tahminine her özelliğin ne kadar katkı verdiğini Shapley değerleriyle açıklar.",
+    "difficulty": 3
+  },
+
+  {
+    "id": "g19",
+    "category": "gaming",
+    "prompt": "Oyunda karakterin canını ifade eden değer (tek kelime).",
+    "answer": "HEALTH",
+    "hints": ["HP ile ilişkilidir."],
+    "explanation": "Health, karakterin hayatta kalma durumunu gösterir; hasar alınca azalır.",
+    "difficulty": 1
+  },
+  {
+    "id": "g20",
+    "category": "gaming",
+    "prompt": "Oyunun saniyede ürettiği kare sayısı kısaltması.",
+    "answer": "FPS",
+    "hints": ["Frame"],
+    "explanation": "FPS (Frames Per Second), akıcılığı gösterir. (Not: Bu FPS, oyun türü FPS'den farklı anlamdadır.)",
+    "difficulty": 1
+  },
+  {
+    "id": "g21",
+    "category": "gaming",
+    "prompt": "Sezonluk görev ve ödül ilerleme sistemi (boşluksuz).",
+    "answer": "BATTLE PASS",
+    "hints": ["Season pass"],
+    "explanation": "Battle pass, belirli bir sezon boyunca görev yapıp seviye atlayarak ödül açtığınız ilerleme sistemidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "g22",
+    "category": "gaming",
+    "prompt": "Online oyunda anlık takılma/gecikme hissinin genel adı (tek kelime).",
+    "answer": "LAG",
+    "hints": ["Latency ile ilişkilidir."],
+    "explanation": "Lag, gecikme veya paket kaybı gibi nedenlerle oyunun akıcılığının bozulmasıdır.",
+    "difficulty": 1
+  },
+  {
+    "id": "g23",
+    "category": "gaming",
+    "prompt": "Sunucunun saniyede kaç kez oyun durumunu güncellediği hız (boşluksuz).",
+    "answer": "TICK RATE",
+    "hints": ["Rekabetçi FPS oyunlarında konuşulur."],
+    "explanation": "Tickrate, sunucunun oyun durumunu ne kadar sık güncellediğini gösterir; yüksek tickrate daha hassas hissettirebilir.",
+    "difficulty": 3
+  },
+
+  {
+    "id": "s19",
+    "category": "startup",
+    "prompt": "Aylık tekrar eden gelir metriği (kısaltma).",
+    "answer": "MRR",
+    "hints": ["Monthly"],
+    "explanation": "MRR (Monthly Recurring Revenue), abonelik tabanlı işlerde aylık düzenli geliri ölçer.",
+    "difficulty": 1
+  },
+  {
+    "id": "s20",
+    "category": "startup",
+    "prompt": "Yıllık tekrar eden gelir metriği (kısaltma).",
+    "answer": "ARR",
+    "hints": ["Annual"],
+    "explanation": "ARR (Annual Recurring Revenue), yıllık tekrar eden geliri ölçer; MRR'nin 12 ile çarpılmış hali gibi düşünülebilir.",
+    "difficulty": 1
+  },
+  {
+    "id": "s21",
+    "category": "startup",
+    "prompt": "Ziyaretçiyi kullanıcıya/ödeyen müşteriye dönüştürme oranı (boşluksuz).",
+    "answer": "CONVERSION RATE",
+    "hints": ["Funnel"],
+    "explanation": "Conversion rate, bir aksiyonu (kayıt, satın alma vb.) tamamlayanların oranıdır.",
+    "difficulty": 2
+  },
+  {
+    "id": "s22",
+    "category": "startup",
+    "prompt": "Ayrılan müşterileri geri kazanmayı hedefleyen kampanya yaklaşımı (tek kelime).",
+    "answer": "WINBACK",
+    "hints": ["Reactivation"],
+    "explanation": "Winback, churn olmuş müşterileri yeniden aktive etmek için yapılan teklif/iletişim stratejisidir.",
+    "difficulty": 2
+  },
+  {
+    "id": "s23",
+    "category": "startup",
+    "prompt": "Kullanıcının üründe ilk değeri hissetmesine kadar geçen süre metriği (boşluksuz).",
+    "answer": "TIME TO VALUE",
+    "hints": ["Onboarding kalitesini gösterir."],
+    "explanation": "Time to value, kullanıcıya ürünün faydasını ne kadar hızlı gösterdiğinizi ölçer; kısaldıkça aktivasyon artabilir.",
+    "difficulty": 3
+  },
+
+  {
+    "id": "f19",
+    "category": "finans",
+    "prompt": "Fiyatın belirli gün sayısına göre ortalamasıyla trend gösteren gösterge (boşluksuz).",
+    "answer": "MOVING AVERAGE",
+    "hints": ["MA"],
+    "explanation": "Moving average, trendi yumuşatır ve gürültüyü azaltır; teknik analizde sık kullanılır.",
+    "difficulty": 2
+  },
+  {
+    "id": "f20",
+    "category": "finans",
+    "prompt": "Bir para biriminin başka bir para birimine göre değeri (boşluksuz).",
+    "answer": "EXCHANGE RATE",
+    "hints": ["Kur"],
+    "explanation": "Exchange rate (kur), iki para birimi arasındaki dönüşüm oranıdır.",
+    "difficulty": 1
+  },
+  {
+    "id": "f21",
+    "category": "finans",
+    "prompt": "Hisse başına kâr metriğinin kısaltması.",
+    "answer": "EPS",
+    "hints": ["Earnings Per Share"],
+    "explanation": "EPS, şirketin toplam kârının hisse sayısına bölünmesiyle bulunur; kârlılığı karşılaştırmada kullanılır.",
+    "difficulty": 2
+  },
+  {
+    "id": "f22",
+    "category": "finans",
+    "prompt": "Piyasa değeri / defter değeri oranı için kullanılan ifade (boşluksuz).",
+    "answer": "PB RATIO",
+    "hints": ["Price to Book"],
+    "explanation": "P/B oranı, şirket değerlemesinin defter değerine göre pahalı/ucuz algısını gösterir; sektörle birlikte yorumlanır.",
+    "difficulty": 3
+  },
+  {
+    "id": "f23",
+    "category": "finans",
+    "prompt": "Risk ayarlı getiri metriği; fazladan getiriyi volatiliteye bölen oran (boşluksuz).",
+    "answer": "SHARPE RATIO",
+    "hints": ["Sharpe"],
+    "explanation": "Sharpe ratio, riske göre ne kadar iyi getiri ürettiğinizi ölçer; yüksekse genelde daha iyi risk-getiri dengesidir.",
+    "difficulty": 3
+  }
+]

@@ -1,0 +1,796 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		697759032EFE28E10033F23B /* ReownAppKit in Frameworks */ = {isa = PBXBuildFile; productRef = 697759022EFE28E10033F23B /* ReownAppKit */; };
+		697759552F0035BE0033F23B /* ReownWalletKit in Frameworks */ = {isa = PBXBuildFile; productRef = 697759542F0035BE0033F23B /* ReownWalletKit */; };
+		697759572F0035BE0033F23B /* YttriumWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 697759562F0035BE0033F23B /* YttriumWrapper */; };
+		697759E52F0091540033F23B /* ReownAppKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = 697759E42F0091540033F23B /* ReownAppKitUI */; };
+		697759E72F0091540033F23B /* ReownRouter in Frameworks */ = {isa = PBXBuildFile; productRef = 697759E62F0091540033F23B /* ReownRouter */; };
+		697759E92F0091540033F23B /* WalletConnect in Frameworks */ = {isa = PBXBuildFile; productRef = 697759E82F0091540033F23B /* WalletConnect */; };
+		697759EB2F0091540033F23B /* WalletConnectIdentity in Frameworks */ = {isa = PBXBuildFile; productRef = 697759EA2F0091540033F23B /* WalletConnectIdentity */; };
+		697759ED2F0091540033F23B /* WalletConnectNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = 697759EC2F0091540033F23B /* WalletConnectNetworking */; };
+		697759EF2F0091540033F23B /* WalletConnectNotify in Frameworks */ = {isa = PBXBuildFile; productRef = 697759EE2F0091540033F23B /* WalletConnectNotify */; };
+		697759F12F0091540033F23B /* WalletConnectPairing in Frameworks */ = {isa = PBXBuildFile; productRef = 697759F02F0091540033F23B /* WalletConnectPairing */; };
+		697759F32F0091540033F23B /* WalletConnectPush in Frameworks */ = {isa = PBXBuildFile; productRef = 697759F22F0091540033F23B /* WalletConnectPush */; };
+		697759F52F0091540033F23B /* WalletConnectVerify in Frameworks */ = {isa = PBXBuildFile; productRef = 697759F42F0091540033F23B /* WalletConnectVerify */; };
+		697759F72F0091540033F23B /* YttriumUtilsWrapper in Frameworks */ = {isa = PBXBuildFile; productRef = 697759F62F0091540033F23B /* YttriumUtilsWrapper */; };
+		69FE9B082E8B055000428119 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9B072E8B055000428119 /* Auth */; };
+		69FE9B0A2E8B055000428119 /* Functions in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9B092E8B055000428119 /* Functions */; };
+		69FE9B0C2E8B055000428119 /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9B0B2E8B055000428119 /* PostgREST */; };
+		69FE9B0E2E8B055000428119 /* Realtime in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9B0D2E8B055000428119 /* Realtime */; };
+		69FE9B102E8B055000428119 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9B0F2E8B055000428119 /* Storage */; };
+		69FE9B122E8BC3C500428119 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9B112E8BC3C500428119 /* Supabase */; };
+		69FE9C062E95350000428119 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9C052E95350000428119 /* GoogleSignIn */; };
+		69FE9C082E95350000428119 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 69FE9C072E95350000428119 /* GoogleSignInSwift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6940FFCC2E60E46A0067868C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6940FFB62E60E4680067868C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6940FFBD2E60E4680067868C;
+			remoteInfo = ogrenme;
+		};
+		6940FFD62E60E46A0067868C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6940FFB62E60E4680067868C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6940FFBD2E60E4680067868C;
+			remoteInfo = ogrenme;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		6940FFBE2E60E4680067868C /* ogrenme.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ogrenme.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6940FFCB2E60E46A0067868C /* ogrenmeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ogrenmeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6940FFD52E60E46A0067868C /* ogrenmeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ogrenmeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		69FE9B052E8A961700428119 /* Exceptions for "ogrenme" folder in "ogrenme" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6940FFBD2E60E4680067868C /* ogrenme */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		6940FFC02E60E4680067868C /* ogrenme */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				69FE9B052E8A961700428119 /* Exceptions for "ogrenme" folder in "ogrenme" target */,
+			);
+			path = ogrenme;
+			sourceTree = "<group>";
+		};
+		6940FFCE2E60E46A0067868C /* ogrenmeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ogrenmeTests;
+			sourceTree = "<group>";
+		};
+		6940FFD82E60E46A0067868C /* ogrenmeUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ogrenmeUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6940FFBB2E60E4680067868C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				697759E92F0091540033F23B /* WalletConnect in Frameworks */,
+				69FE9B0C2E8B055000428119 /* PostgREST in Frameworks */,
+				697759ED2F0091540033F23B /* WalletConnectNetworking in Frameworks */,
+				69FE9B0A2E8B055000428119 /* Functions in Frameworks */,
+				697759EF2F0091540033F23B /* WalletConnectNotify in Frameworks */,
+				69FE9B122E8BC3C500428119 /* Supabase in Frameworks */,
+				69FE9C082E95350000428119 /* GoogleSignInSwift in Frameworks */,
+				69FE9B082E8B055000428119 /* Auth in Frameworks */,
+				69FE9B102E8B055000428119 /* Storage in Frameworks */,
+				697759EB2F0091540033F23B /* WalletConnectIdentity in Frameworks */,
+				697759F72F0091540033F23B /* YttriumUtilsWrapper in Frameworks */,
+				69FE9B0E2E8B055000428119 /* Realtime in Frameworks */,
+				697759F52F0091540033F23B /* WalletConnectVerify in Frameworks */,
+				697759032EFE28E10033F23B /* ReownAppKit in Frameworks */,
+				697759552F0035BE0033F23B /* ReownWalletKit in Frameworks */,
+				697759F32F0091540033F23B /* WalletConnectPush in Frameworks */,
+				697759F12F0091540033F23B /* WalletConnectPairing in Frameworks */,
+				697759E72F0091540033F23B /* ReownRouter in Frameworks */,
+				69FE9C062E95350000428119 /* GoogleSignIn in Frameworks */,
+				697759572F0035BE0033F23B /* YttriumWrapper in Frameworks */,
+				697759E52F0091540033F23B /* ReownAppKitUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6940FFC82E60E46A0067868C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6940FFD22E60E46A0067868C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6940FFB52E60E4680067868C = {
+			isa = PBXGroup;
+			children = (
+				6940FFC02E60E4680067868C /* ogrenme */,
+				6940FFCE2E60E46A0067868C /* ogrenmeTests */,
+				6940FFD82E60E46A0067868C /* ogrenmeUITests */,
+				69FE9C532E98FBBB00428119 /* Frameworks */,
+				6940FFBF2E60E4680067868C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6940FFBF2E60E4680067868C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6940FFBE2E60E4680067868C /* ogrenme.app */,
+				6940FFCB2E60E46A0067868C /* ogrenmeTests.xctest */,
+				6940FFD52E60E46A0067868C /* ogrenmeUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		69FE9C532E98FBBB00428119 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6940FFBD2E60E4680067868C /* ogrenme */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6940FFDF2E60E46A0067868C /* Build configuration list for PBXNativeTarget "ogrenme" */;
+			buildPhases = (
+				6940FFBA2E60E4680067868C /* Sources */,
+				6940FFBB2E60E4680067868C /* Frameworks */,
+				6940FFBC2E60E4680067868C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6940FFC02E60E4680067868C /* ogrenme */,
+			);
+			name = ogrenme;
+			packageProductDependencies = (
+				69FE9B072E8B055000428119 /* Auth */,
+				69FE9B092E8B055000428119 /* Functions */,
+				69FE9B0B2E8B055000428119 /* PostgREST */,
+				69FE9B0D2E8B055000428119 /* Realtime */,
+				69FE9B0F2E8B055000428119 /* Storage */,
+				69FE9B112E8BC3C500428119 /* Supabase */,
+				69FE9C052E95350000428119 /* GoogleSignIn */,
+				69FE9C072E95350000428119 /* GoogleSignInSwift */,
+				697759022EFE28E10033F23B /* ReownAppKit */,
+				697759542F0035BE0033F23B /* ReownWalletKit */,
+				697759562F0035BE0033F23B /* YttriumWrapper */,
+				697759E42F0091540033F23B /* ReownAppKitUI */,
+				697759E62F0091540033F23B /* ReownRouter */,
+				697759E82F0091540033F23B /* WalletConnect */,
+				697759EA2F0091540033F23B /* WalletConnectIdentity */,
+				697759EC2F0091540033F23B /* WalletConnectNetworking */,
+				697759EE2F0091540033F23B /* WalletConnectNotify */,
+				697759F02F0091540033F23B /* WalletConnectPairing */,
+				697759F22F0091540033F23B /* WalletConnectPush */,
+				697759F42F0091540033F23B /* WalletConnectVerify */,
+				697759F62F0091540033F23B /* YttriumUtilsWrapper */,
+			);
+			productName = ogrenme;
+			productReference = 6940FFBE2E60E4680067868C /* ogrenme.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6940FFCA2E60E46A0067868C /* ogrenmeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6940FFE22E60E46A0067868C /* Build configuration list for PBXNativeTarget "ogrenmeTests" */;
+			buildPhases = (
+				6940FFC72E60E46A0067868C /* Sources */,
+				6940FFC82E60E46A0067868C /* Frameworks */,
+				6940FFC92E60E46A0067868C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6940FFCD2E60E46A0067868C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6940FFCE2E60E46A0067868C /* ogrenmeTests */,
+			);
+			name = ogrenmeTests;
+			packageProductDependencies = (
+			);
+			productName = ogrenmeTests;
+			productReference = 6940FFCB2E60E46A0067868C /* ogrenmeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6940FFD42E60E46A0067868C /* ogrenmeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6940FFE52E60E46A0067868C /* Build configuration list for PBXNativeTarget "ogrenmeUITests" */;
+			buildPhases = (
+				6940FFD12E60E46A0067868C /* Sources */,
+				6940FFD22E60E46A0067868C /* Frameworks */,
+				6940FFD32E60E46A0067868C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6940FFD72E60E46A0067868C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6940FFD82E60E46A0067868C /* ogrenmeUITests */,
+			);
+			name = ogrenmeUITests;
+			packageProductDependencies = (
+			);
+			productName = ogrenmeUITests;
+			productReference = 6940FFD52E60E46A0067868C /* ogrenmeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6940FFB62E60E4680067868C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					6940FFBD2E60E4680067868C = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					6940FFCA2E60E46A0067868C = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 6940FFBD2E60E4680067868C;
+					};
+					6940FFD42E60E46A0067868C = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 6940FFBD2E60E4680067868C;
+					};
+				};
+			};
+			buildConfigurationList = 6940FFB92E60E4680067868C /* Build configuration list for PBXProject "ogrenme" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				tr,
+				Base,
+			);
+			mainGroup = 6940FFB52E60E4680067868C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				69FE9C042E95350000428119 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6940FFBF2E60E4680067868C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6940FFBD2E60E4680067868C /* ogrenme */,
+				6940FFCA2E60E46A0067868C /* ogrenmeTests */,
+				6940FFD42E60E46A0067868C /* ogrenmeUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6940FFBC2E60E4680067868C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6940FFC92E60E46A0067868C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6940FFD32E60E46A0067868C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6940FFBA2E60E4680067868C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6940FFC72E60E46A0067868C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6940FFD12E60E46A0067868C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6940FFCD2E60E46A0067868C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6940FFBD2E60E4680067868C /* ogrenme */;
+			targetProxy = 6940FFCC2E60E46A0067868C /* PBXContainerItemProxy */;
+		};
+		6940FFD72E60E46A0067868C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6940FFBD2E60E4680067868C /* ogrenme */;
+			targetProxy = 6940FFD62E60E46A0067868C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6940FFDD2E60E46A0067868C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 6940FFC02E60E4680067868C /* ogrenme */;
+			baseConfigurationReferenceRelativePath = Config/Development.xcconfig;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6940FFDE2E60E46A0067868C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 6940FFC02E60E4680067868C /* ogrenme */;
+			baseConfigurationReferenceRelativePath = Config/Development.xcconfig;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6940FFE02E60E46A0067868C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ogrenme/Info.plist;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "Etkinliği takviminize ekleyebilmemiz için takvim erişimine izin verin.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hello-ozanXcode.ogrenme";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPABASE_URL = "https://hglincfazdkbwtfelsmb.supabase.co";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6940FFE12E60E46A0067868C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ogrenme/Info.plist;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "Etkinliği takviminize ekleyebilmemiz için takvim erişimine izin verin.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hello-ozanXcode.ogrenme";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPABASE_URL = "https://hglincfazdkbwtfelsmb.supabase.co";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6940FFE32E60E46A0067868C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hello-ozanXcode.ogrenmeTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ogrenme.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ogrenme";
+			};
+			name = Debug;
+		};
+		6940FFE42E60E46A0067868C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hello-ozanXcode.ogrenmeTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ogrenme.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ogrenme";
+			};
+			name = Release;
+		};
+		6940FFE62E60E46A0067868C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hello-ozanXcode.ogrenmeUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ogrenme;
+			};
+			name = Debug;
+		};
+		6940FFE72E60E46A0067868C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hello-ozanXcode.ogrenmeUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ogrenme;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6940FFB92E60E4680067868C /* Build configuration list for PBXProject "ogrenme" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6940FFDD2E60E46A0067868C /* Debug */,
+				6940FFDE2E60E46A0067868C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6940FFDF2E60E46A0067868C /* Build configuration list for PBXNativeTarget "ogrenme" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6940FFE02E60E46A0067868C /* Debug */,
+				6940FFE12E60E46A0067868C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6940FFE22E60E46A0067868C /* Build configuration list for PBXNativeTarget "ogrenmeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6940FFE32E60E46A0067868C /* Debug */,
+				6940FFE42E60E46A0067868C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6940FFE52E60E46A0067868C /* Build configuration list for PBXNativeTarget "ogrenmeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6940FFE62E60E46A0067868C /* Debug */,
+				6940FFE72E60E46A0067868C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/reown-com/reown-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase-community/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+		69FE9C042E95350000428119 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		697759022EFE28E10033F23B /* ReownAppKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = ReownAppKit;
+		};
+		697759542F0035BE0033F23B /* ReownWalletKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = ReownWalletKit;
+		};
+		697759562F0035BE0033F23B /* YttriumWrapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = YttriumWrapper;
+		};
+		697759E42F0091540033F23B /* ReownAppKitUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = ReownAppKitUI;
+		};
+		697759E62F0091540033F23B /* ReownRouter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = ReownRouter;
+		};
+		697759E82F0091540033F23B /* WalletConnect */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = WalletConnect;
+		};
+		697759EA2F0091540033F23B /* WalletConnectIdentity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = WalletConnectIdentity;
+		};
+		697759EC2F0091540033F23B /* WalletConnectNetworking */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = WalletConnectNetworking;
+		};
+		697759EE2F0091540033F23B /* WalletConnectNotify */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = WalletConnectNotify;
+		};
+		697759F02F0091540033F23B /* WalletConnectPairing */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = WalletConnectPairing;
+		};
+		697759F22F0091540033F23B /* WalletConnectPush */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = WalletConnectPush;
+		};
+		697759F42F0091540033F23B /* WalletConnectVerify */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = WalletConnectVerify;
+		};
+		697759F62F0091540033F23B /* YttriumUtilsWrapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 697759012EFE28E10033F23B /* XCRemoteSwiftPackageReference "reown-swift" */;
+			productName = YttriumUtilsWrapper;
+		};
+		69FE9B072E8B055000428119 /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+		69FE9B092E8B055000428119 /* Functions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Functions;
+		};
+		69FE9B0B2E8B055000428119 /* PostgREST */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = PostgREST;
+		};
+		69FE9B0D2E8B055000428119 /* Realtime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Realtime;
+		};
+		69FE9B0F2E8B055000428119 /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Storage;
+		};
+		69FE9B112E8BC3C500428119 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9B062E8B055000428119 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+		69FE9C052E95350000428119 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9C042E95350000428119 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		69FE9C072E95350000428119 /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 69FE9C042E95350000428119 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 6940FFB62E60E4680067868C /* Project object */;
+}

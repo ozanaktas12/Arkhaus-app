@@ -1,0 +1,216 @@
+/* 
+  Localizable.strings
+  ogrenme
+
+  Created by Ozan Aktaş on 8.12.2025.
+  
+*/
+
+// MARK: - Settings Screen
+"settings_title" = "Ayarlar";
+"settings_appearance" = "Görünüm";
+"settings_notifications" = "Bildirimler";
+"settings_language_region" = "Dil ve Bölge";
+"settings_games" = "Oyunlar";
+"settings_data_storage" = "Veri ve Depolama";
+"settings_account" = "Hesap";
+"settings_about_app" = "Uygulama Hakkında";
+
+// MARK: - Settings Options
+"settings_theme_light" = "Açık";
+"settings_theme_dark" = "Koyu";
+"settings_theme_auto" = "Otomatik";
+
+"settings_event_notifications" = "Etkinlik Bildirimleri";
+"settings_announcement_notifications" = "Duyuru Bildirimleri";
+"settings_haptic_feedback" = "Dokunsal Geri Bildirim";
+
+"settings_cache_size" = "Önbellek Boyutu:";
+"settings_clear_all_cache" = "Tüm Önbelleği Temizle";
+
+"settings_sign_out" = "Çıkış Yap";
+"settings_delete_account" = "Hesabı Sil";
+"settings_open_settings" = "Ayarları Aç";
+
+"settings_notification_status" = "Durum:";
+"settings_notification_enabled" = "Açık";
+"settings_notification_disabled" = "Kapalı";
+"settings_notification_not_set" = "Ayarlanmadı";
+"settings_notification_provisional" = "Geçici";
+"settings_notification_ephemeral" = "Geçici";
+"settings_notification_unknown" = "Bilinmiyor";
+
+"settings_email" = "E-posta:";
+"settings_user_id" = "Kullanıcı ID:";
+"settings_version" = "Versiyon:";
+"settings_build" = "Build:";
+
+// MARK: - Alert Messages
+"settings_alert_sign_out_title" = "Çıkış Yap";
+"settings_alert_sign_out_message" = "Hesabınızdan çıkmak istediğinize emin misiniz?";
+
+"settings_alert_clear_cache_title" = "Önbelleği Temizle";
+"settings_alert_clear_cache_message" = "Bu işlem tüm önbelleğe alınmış verileri silecektir (etkinlik görselleri ve haber önbelleği dahil). Bu işlem geri alınamaz.";
+
+"settings_alert_delete_account_title" = "Hesabı Sil";
+"settings_alert_delete_account_message" = "Hesabınızı silmek istediğinize emin misiniz? Bu işlem profilinizi ve tüm verilerinizi kalıcı olarak silecektir. Bu işlem geri alınamaz.";
+
+"settings_alert_cancel" = "Vazgeç";
+"settings_alert_clear" = "Temizle";
+"settings_alert_delete" = "Sil";
+"settings_alert_sign_out_button" = "Çıkış Yap";
+
+// MARK: - About Screen
+"about_title" = "Hakkında";
+"about_arkhaus" = "ArkHaus Hakkında";
+"about_quick_actions" = "Hızlı İşlemler";
+"about_join_community" = "Topluluğa Katıl";
+"about_open_site" = "Siteyi Aç";
+"about_share" = "Paylaş";
+"about_contact" = "İletişim";
+"about_credits" = "Tanıtımlar";
+"about_built_with_swiftui" = "SwiftUI ile Yapıldı";
+"about_version_mvp" = "v%@ • MVP";
+
+// MARK: - Tab Bar
+"tab_home" = "Ana Sayfa";
+"tab_events" = "Etkinlikler";
+"tab_profile" = "Profil";
+"tab_settings" = "Ayarlar";
+"tab_about" = "Hakkında";
+"tab_admin" = "Admin";
+
+// MARK: - Home Screen
+"home_title" = "Ana Sayfa";
+"home_hero_subtitle" = "AI • Blockchain • Gaming";
+"home_hero_description" = "Etkinlikleri keşfedin, geleceği inşa edin ve hakkımızda daha fazla bilgi edinin.";
+"home_latest_announcements" = "Arkhaus'tan Son Haberler";
+"home_announcements_title" = "Duyurular";
+"home_announcements_empty" = "Şimdilik duyuru yok.";
+"home_announcements_add" = "Ekle";
+"home_community_news" = "Topluluk Haberleri";
+"home_read_latest_news" = "Son Haberleri Oku";
+"home_quick_actions" = "Hızlı İşlemler";
+"home_explore_events" = "Etkinlikleri Keşfet";
+"home_update_profile" = "Profili Güncelle";
+"home_games" = "Oyunlar";
+"home_paddle_game" = "Paddle Oyunu";
+"home_paddle_game_subtitle" = "Klasik mini oyun";
+
+// MARK: - Word Quiz
+"wordquiz_title" = "Kelime Oyunu";
+"wordquiz_subtitle" = "Kategori seç ve kelimeyi çöz!";
+"wordquiz_wrong_guesses" = "Yanlış Tahminler";
+"wordquiz_guess_placeholder" = "Tahminini yaz…";
+"wordquiz_submit" = "Gönder";
+"wordquiz_attempts_format" = "Deneme: %d/3";
+"wordquiz_hints_format" = "İpucu: %d";
+"wordquiz_won" = "Kazandın!";
+"wordquiz_lost" = "Kaybettin";
+"wordquiz_correct_answer" = "Doğru Cevap";
+"wordquiz_play_again" = "Tekrar Oyna";
+"wordquiz_close" = "Kapat";
+"wordquiz_hint" = "İpucu";
+"wordquiz_delete" = "Sil";
+"wordquiz_clear" = "Temizle";
+"wordquiz_explanation_title" = "Açıklama";
+"wordquiz_exit_title" = "Oyundan çıkılsın mı?";
+"wordquiz_exit_message" = "Mevcut ilerlemen kaybolacak.";
+"wordquiz_exit_confirm" = "Çık";
+
+// MARK: - About Screen Details
+"about_what_is_title" = "Arkhaus Nedir";
+"about_why_name_title" = "Neden Arkhaus?";
+"about_who_we_are_title" = "Biz Kimiz";
+"about_mission_title" = "Misyonumuz";
+"about_brand_voice_title" = "Marka Sesi";
+"about_show" = "Göster";
+"about_hide" = "Gizle";
+
+// MARK: - Events Screen
+"events_title" = "Etkinlikler";
+"events_published" = "Yayınlanan";
+"events_drafts" = "Taslaklar";
+"events_no_events" = "Henüz etkinlik yok";
+"events_loading" = "Etkinlikler yükleniyor...";
+"events_error" = "Etkinlikler yüklenirken hata oluştu";
+"events_add_event" = "Etkinlik Ekle";
+"events_push_notification" = "Bildirim Gönder";
+"events_add_event_accessibility" = "Yeni etkinlik ekle";
+"events_test_notification_accessibility" = "Test bildirimi gönder";
+"events_new_event_notification_title" = "Yeni Etkinlik";
+"events_new_event_notification_body" = "Takvime yeni bir etkinlik eklendi.";
+"events_view_on_luma" = "Luma'da Görüntüle";
+"events_open_link" = "Linki Aç";
+"events_deleting" = "Siliniyor…";
+"events_delete" = "Sil";
+"events_delete_confirm_title" = "Emin misiniz?";
+"events_delete_confirm_button" = "Evet, sil";
+"events_delete_confirm_cancel" = "Vazgeç";
+"events_delete_confirm_message" = "\"%@\" etkinliğini silmek üzeresiniz.";
+"events_calendar_alert_title" = "Takvim";
+"events_calendar_ok" = "Tamam";
+"events_calendar_no_date" = "Bu etkinliğin tarih bilgisi bulunamadı.";
+"events_calendar_no_access" = "Takvime erişilemedi: %@";
+"events_calendar_permission_denied" = "Takvim izni verilmedi.";
+"events_calendar_added" = "Etkinlik Apple Takvim'e eklendi.";
+"events_calendar_save_failed" = "Kaydedilemedi: %@";
+"events_detail_title" = "Etkinlik";
+"events_detail_close" = "Kapat";
+
+// MARK: - Profile Screen
+"profile_title" = "Profil";
+"profile_edit" = "Düzenle";
+"profile_save" = "Kaydet";
+"profile_cancel" = "İptal";
+"profile_done" = "Tamam";
+"profile_basic_info" = "Temel Bilgiler";
+"profile_contact" = "İletişim";
+"profile_social_links" = "Sosyal Bağlantılar";
+"profile_bio" = "Biyografi";
+"profile_interests" = "İlgi Alanları";
+"profile_full_name_placeholder" = "Ad Soyad";
+"profile_email_placeholder" = "E-posta";
+"profile_note_placeholder" = "Not (opsiyonel)";
+"profile_phone_placeholder" = "Telefon";
+"profile_location_placeholder" = "Konum (Şehir, Ülke)";
+"profile_linkedin_placeholder" = "LinkedIn URL";
+"profile_github_placeholder" = "GitHub URL";
+"profile_discord_placeholder" = "Discord (kullanıcı adı veya davet URL'si)";
+"profile_bio_placeholder" = "Kendiniz hakkında bilgi verin (maks 160 karakter)";
+"profile_change_photo" = "Profil Fotoğrafını Değiştir";
+"profile_sign_out" = "Çıkış Yap";
+"profile_sign_out_confirm_title" = "Emin misiniz?";
+"profile_sign_out_confirm_button" = "Evet, çıkış yap";
+"profile_sign_out_confirm_message" = "Bu cihazdan çıkış yapacaksınız.";
+"profile_not_logged_in" = "Giriş yapılmadı";
+"profile_login_prompt" = "Profilinizi düzenlemek için lütfen giriş yapın.";
+"profile_your_name" = "Adınız";
+"profile_default_email" = "siz@örnek.com";
+"profile_interests_prompt" = "Profilinizi kişiselleştirmek için ilgi alanlarınızı ekleyin.";
+"profile_linkedin" = "LinkedIn";
+"profile_github" = "GitHub";
+"profile_discord" = "Discord";
+
+// MARK: - Admin Screen
+"admin_title" = "Admin Paneli";
+"admin_create_event" = "Etkinlik Oluştur";
+"admin_manage_users" = "Kullanıcıları Yönet";
+"admin_announcements" = "Duyurular";
+"admin_settings" = "Admin Ayarları";
+
+// MARK: - Common
+"common_loading" = "Yükleniyor...";
+"common_error" = "Hata";
+"common_ok" = "Tamam";
+"common_cancel" = "İptal";
+"common_back" = "Geri";
+"common_done" = "Tamam";
+"common_save" = "Kaydet";
+"common_delete" = "Sil";
+"common_close" = "Kapat";
+
+"wordquiz_difficulty_title" = "Zorluk";
+"wordquiz_difficulty_easy" = "Kolay";
+"wordquiz_difficulty_medium" = "Orta";
+"wordquiz_difficulty_hard" = "Zor";

@@ -1,0 +1,11 @@
+//
+//  Development.xcconfig
+//  ogrenme
+//
+//  Created by Ozan Aktaş on 28.09.2025.
+//
+
+SUPABASE_URL = "https://hglincfazdkbwtfelsmb.supabase.co"
+SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhnbGluY2ZhemRrYnd0ZmVsc21iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg3MTg5MjMsImV4cCI6MjA3NDI5NDkyM30.ul44NlFuvTHDUW_zRKekaP00WoAxDTKPYZyromZP4UE
+
+
