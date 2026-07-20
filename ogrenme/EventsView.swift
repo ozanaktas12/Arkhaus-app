@@ -1,7 +1,23 @@
 import Supabase
 import SwiftUI
+import UIKit
 import PhotosUI
 import EventKit
+import UniformTypeIdentifiers
+
+/// iOS 17+ PhotosPicker ile Data.self doğrudan yüklenemiyor; bu Transferable HEIC vb. formatları destekler.
+private struct ImageFile: Transferable {
+    let data: Data
+    
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(importedContentType: .image) { received in
+            if let ui = UIImage(data: received) {
+                return ImageFile(data: ui.jpegData(compressionQuality: 0.85) ?? received)
+            }
+            return ImageFile(data: received)
+        }
+    }
+}
 
 // MARK: - Model
 struct Event: Identifiable, Codable, Equatable {
@@ -9,15 +25,18 @@ struct Event: Identifiable, Codable, Equatable {
     let title: String
     let date: String
     let location: String
-    let lumaURL: URL
+    let lumaURL: URL?          // Opsiyonel — harici link (Luma vb.)
     let coverURL: URL?
     let mapQuery: String
     let startDate: Date?
     let endDate: Date?
+    var subtitle: String?
 
     // Optional extras
     var details: String?
     var imageData: Data?
+    /// Admin: herkese onaylı katılımcı sayısı + bar gösterilsin mi
+    var showPublicAttendeeCount: Bool = false
 }
 
 
@@ -28,6 +47,7 @@ struct EventsView: View {
     @State private var showingAddEventSheet = false
     @State private var events: [Event] = []
     @State private var selectedEvent: Event? = nil
+    @State private var registrationByEvent: [UUID: EventRegistration] = [:]
     @AppStorage("userPreferredColorScheme") private var userPreferredColorScheme: String = "system"
     @Environment(\.colorScheme) var systemColorScheme
 
@@ -37,15 +57,19 @@ struct EventsView: View {
             ScrollView {
                 LazyVStack(spacing: 20) { // add a bit more space between events
                     ForEach(events, id: \.id) { e in
-                        EventRow(e: e, isAdmin: supabase.isAdmin, onDelete: {
-                            Task { await deleteEvent(id: e.id) }
-                        })
+                        EventRow(
+                            e: e,
+                            isAdmin: supabase.isAdmin,
+                            isAuthenticated: supabase.isAuthenticated,
+                            myRegistration: registrationByEvent[e.id],
+                            onTap: { selectedEvent = e },
+                            onDelete: {
+                                Task { await deleteEvent(id: e.id) }
+                            }
+                        )
                         .frame(maxWidth: 620, alignment: .center)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .contentShape(Rectangle())
-                        .onTapGesture {
-                            selectedEvent = e
-                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -118,9 +142,16 @@ struct EventsView: View {
                         }
                     }
                 )
+                .environmentObject(supabase)
                 .preferredColorScheme(preferredColorScheme)
             }
-            .task { await loadPublished() }
+            .task {
+                await loadPublished()
+                await loadMyRegistrations()
+            }
+            .onChange(of: selectedEvent) { _, newVal in
+                if newVal == nil { Task { await loadMyRegistrations() } }
+            }
         }
     }
     
@@ -153,13 +184,14 @@ struct EventsView: View {
         let status: String?
         let show_in_app: Bool?
         let created_at: String?
+        let show_public_attendee_count: Bool?
     }
 
     private func loadPublished() async {
         do {
             let rows: [EventRowDTO] = try await supabase.client
                 .from("events")
-                .select("id,title,subtitle,location,starts_at,ends_at,cover_url,details,luma_url,status,show_in_app,created_at")
+                .select("id,title,subtitle,location,starts_at,ends_at,cover_url,details,luma_url,status,show_in_app,created_at,show_public_attendee_count")
                 .eq("status", value: "published")
                 .eq("show_in_app", value: true)
                 .order("starts_at", ascending: false)   // newest/upcoming first
@@ -181,12 +213,7 @@ struct EventsView: View {
                     }
                     return row.starts_at
                 }()
-                // Prefer explicit column; fallback to a URL inside details
-                let lumaURL: URL = {
-                    if let s = row.luma_url, let u = URL(string: s) { return u }
-                    if let details = row.details, let u = firstURL(in: details) { return u }
-                    return URL(string: "https://example.com")!
-                }()
+                let lumaURL: URL? = row.luma_url.flatMap { URL(string: $0) }
                 // Remove any "LUMA:" line from details for display
                 let cleanedDetails: String? = { () -> String? in
                     guard var d = row.details else { return nil }
@@ -204,11 +231,13 @@ struct EventsView: View {
                     location: row.location ?? "Arkhaus",
                     lumaURL: lumaURL,
                     coverURL: coverURL,
-                    mapQuery: "Terrace, Fulya, Hakkı Yeten Cd. No:13 Kat:18, 34365 Şişli/İstanbul",
+                    mapQuery: row.location ?? "Terrace, Fulya, Hakkı Yeten Cd. No:13 Kat:18, 34365 Şişli/İstanbul",
                     startDate: startDate,
                     endDate: endDate,
+                    subtitle: row.subtitle,
                     details: cleanedDetails,
-                    imageData: nil
+                    imageData: nil,
+                    showPublicAttendeeCount: row.show_public_attendee_count ?? false
                 )
             }
             await MainActor.run { self.events = out }
@@ -297,6 +326,23 @@ struct EventsView: View {
         }
     }
 
+    private func loadMyRegistrations() async {
+        guard supabase.isAuthenticated else {
+            await MainActor.run { registrationByEvent = [:] }
+            return
+        }
+        do {
+            let regs = try await EventRegistrationService.myRegistrations()
+            var dict: [UUID: EventRegistration] = [:]
+            for r in regs {
+                dict[r.eventId] = r
+            }
+            await MainActor.run { registrationByEvent = dict }
+        } catch {
+            await MainActor.run { registrationByEvent = [:] }
+        }
+    }
+
     private func firstURL(in text: String) -> URL? {
         // simple regex to capture http/https URLs
         let pattern = #"(https?:\/\/[^\s]+)"#
@@ -310,8 +356,12 @@ struct EventsView: View {
 // MARK: - Row
 struct EventRow: View {
     @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var supabase: SupabaseManager
     let e: Event
     let isAdmin: Bool
+    var isAuthenticated: Bool = false
+    var myRegistration: EventRegistration? = nil
+    var onTap: (() -> Void)? = nil
     var onDelete: (() -> Void)? = nil
     @State private var showDeleteConfirm = false
     @State private var isDeleting = false
@@ -325,7 +375,7 @@ struct EventRow: View {
                 Image(uiImage: ui)
                     .resizable()
                     .scaledToFill()
-                    .frame(height: 160)
+                    .frame(height: 210)
                     .frame(maxWidth: .infinity)
                     .clipped()
                     .cornerRadius(12)
@@ -366,24 +416,52 @@ struct EventRow: View {
                     .lineLimit(3)
             }
 
-            HStack(spacing: 10) {
-                let isLuma = e.lumaURL.host?.contains("lu.ma") == true
-                Link(destination: e.lumaURL) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "link.circle.fill")
-                                Text(isLuma ? localized("events_view_on_luma") : localized("events_open_link"))
-                                    .font(.system(size: 15, weight: .bold))
+            // Biletim / Katıl — liste kartında kısa gösterim (sadece giriş yapmış kullanıcılar için)
+            if isAuthenticated, onTap != nil {
+                HStack(spacing: 8) {
+                    if let reg = myRegistration, reg.status == "approved" {
+                        Button {
+                            onTap?()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "ticket.fill")
+                                Text(localized("events_show_ticket"))
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(DS.Grad.brandGradient)
+                            .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    } else if myRegistration == nil {
+                        Button {
+                            onTap?()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "person.badge.plus")
+                                Text(localized("events_join"))
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(DS.Grad.brandGradient)
+                            .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 11)
-                    .background(DS.Grad.brandGradient)
-                    .foregroundColor(.white)
-                    .clipShape(Capsule())
-                    .shadow(color: DS.Color.brandOrange.opacity(0.3), radius: 6, x: 0, y: 3)
+                    Spacer()
                 }
-                .disabled(isDeleting)
+            }
 
-                ShareLink(item: e.lumaURL) {
+            HStack(spacing: 10) {
+                ShareLink(item: {
+                    var s = "\(e.title)\n\(e.date)\n\(e.location)"
+                    if let url = e.lumaURL { s += "\n\(url.absoluteString)" }
+                    return s
+                }()) {
                     Image(systemName: "square.and.arrow.up.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(DS.Color.brandPurple)
@@ -444,6 +522,8 @@ struct EventRow: View {
         .shadow(color: SwiftUI.Color(light: .black.opacity(0.05), dark: .black.opacity(0.3)), 
                radius: DS.Metric.shadow, x: 0, y: 4)
         .frame(maxWidth: .infinity, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .onTapGesture { onTap?() }
         .clipped()
         .alert(localized("events_delete_confirm_title"), isPresented: $showDeleteConfirm) {
             Button(localized("events_delete_confirm_button"), role: .destructive) {
@@ -467,7 +547,7 @@ struct EventRow: View {
         } message: {
             Text(calendarMessage)
         }
-        .task {
+        .task(id: "\(e.id.uuidString)-\(e.coverURL?.absoluteString ?? "")") {
             guard loadedImageData == nil else { return }
             guard let url = e.coverURL else { return }
             if let data = loadCoverFromDisk(for: e.id) {
@@ -475,11 +555,13 @@ struct EventRow: View {
                 return
             }
             do {
-                let (data, _) = try await URLSession.shared.data(from: url)
+                let data = try await supabase.downloadEventCoverData(publicURL: url)
                 loadedImageData = data
                 saveCoverToDisk(data, for: e.id)
             } catch {
-                // silently ignore; image is optional
+#if DEBUG
+                print("❌ EventRow cover load:", error.localizedDescription)
+#endif
             }
         }
     }
@@ -564,11 +646,38 @@ struct EventRow: View {
 // MARK: - Event Detail Sheet
 private struct EventDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var supabase: SupabaseManager
     let e: Event
     let isAdmin: Bool
     var onClose: () -> Void
     var onDelete: (() -> Void)?
+    var onRegistrationChange: (() -> Void)?
     @State private var bigImage: UIImage?
+    @State private var myRegistration: EventRegistration?
+    @State private var participants: [EventRegistration] = []
+    @State private var isJoining = false
+    @State private var participantsLoading = false
+    @State private var showQRScanner = false
+    @State private var showTicket = false
+    @State private var coverDetailFailed = false
+    @State private var participantFilter: ParticipantFilter = .all
+    @State private var showPublicAttendeeCountLocal: Bool
+    @State private var approvedCount: Int?
+    @State private var approvedCountLoading = false
+    @State private var savingPublicCountToggle = false
+
+    private enum ParticipantFilter: String, CaseIterable {
+        case all, pending, approved, rejected
+    }
+
+    init(e: Event, isAdmin: Bool, onClose: @escaping () -> Void, onDelete: (() -> Void)? = nil, onRegistrationChange: (() -> Void)? = nil) {
+        self.e = e
+        self.isAdmin = isAdmin
+        self.onClose = onClose
+        self.onDelete = onDelete
+        self.onRegistrationChange = onRegistrationChange
+        _showPublicAttendeeCountLocal = State(initialValue: e.showPublicAttendeeCount)
+    }
 
     var body: some View {
         NavigationStack {
@@ -578,40 +687,29 @@ private struct EventDetailSheet: View {
                         Image(uiImage: img)
                             .resizable()
                             .scaledToFill()
-                            .frame(height: 220)
+                            .frame(height: 280)
                             .frame(maxWidth: .infinity)
                             .clipped()
                             .cornerRadius(14)
-                    } else if let url = e.coverURL {
-                        AsyncImage(url: url) { phase in
-                            switch phase {
-                            case .empty:
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 14).fill(DS.Color.card)
-                                    ProgressView()
-                                }
-                                .frame(height: 220)
-                            case .success(let image):
-                                image
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(height: 220)
-                                    .frame(maxWidth: .infinity)
-                                    .clipped()
-                                    .cornerRadius(14)
-                            case .failure:
-                                RoundedRectangle(cornerRadius: 14)
-                                    .fill(DS.Color.card)
-                                    .frame(height: 220)
-                            @unknown default:
-                                EmptyView()
+                    } else if e.coverURL != nil {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 14).fill(DS.Color.card)
+                            if !coverDetailFailed {
+                                ProgressView()
                             }
                         }
+                        .frame(height: 280)
                     }
 
                     Text(e.title)
                         .font(.title2.weight(.bold))
                         .foregroundColor(DS.Color.text)
+
+                    if let subtitle = e.subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundColor(DS.Color.subtext)
+                    }
 
                     HStack(spacing: 12) {
                         HStack(spacing: 6) {
@@ -640,23 +738,35 @@ private struct EventDetailSheet: View {
                             .foregroundStyle(DS.Color.text)
                     }
 
+                    // MARK: - Katılım (Biletim / Katıl) — tüm kullanıcılar için
+                    eventParticipationSection
+
+                    if showPublicAttendeeCountLocal {
+                        publicApprovedCountSection
+                    }
+
                     HStack(spacing: 10) {
-                        let isLuma = e.lumaURL.host?.contains("lu.ma") == true
-                        Link(destination: e.lumaURL) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "link.circle.fill")
-                                Text(isLuma ? localized("events_view_on_luma") : localized("events_open_link"))
-                                    .font(.system(size: 15, weight: .bold))
+                        if let url = e.lumaURL {
+                            Link(destination: url) {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "link.circle.fill")
+                                    Text(localized("events_external_link"))
+                                        .font(.system(size: 15, weight: .bold))
+                                }
+                                .padding(.horizontal, 20)
+                                .padding(.vertical, 12)
+                                .background(DS.Color.card)
+                                .foregroundColor(DS.Color.accent1)
+                                .clipShape(Capsule())
+                                .overlay(Capsule().stroke(DS.Color.accent1, lineWidth: 2))
                             }
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 12)
-                            .background(DS.Grad.brandGradient)
-                            .foregroundColor(.white)
-                            .clipShape(Capsule())
-                            .shadow(color: DS.Color.brandOrange.opacity(0.3), radius: 8, x: 0, y: 4)
                         }
 
-                        ShareLink(item: e.lumaURL) {
+                        ShareLink(item: {
+                            var s = "\(e.title)\n\(e.date)\n\(e.location)"
+                            if let url = e.lumaURL { s += "\n\(url.absoluteString)" }
+                            return s
+                        }()) {
                             Image(systemName: "square.and.arrow.up.fill")
                                 .font(.system(size: 18, weight: .semibold))
                                 .foregroundColor(DS.Color.brandPurple)
@@ -677,6 +787,11 @@ private struct EventDetailSheet: View {
                             .controlSize(.regular)
                         }
                     }
+
+                    // MARK: - Admin: Katılımcılar
+                    if isAdmin {
+                        adminParticipantsSection
+                    }
                 }
                 .padding(16)
             }
@@ -688,6 +803,412 @@ private struct EventDetailSheet: View {
             }
             .navigationTitle(localized("events_detail_title"))
             .navigationBarTitleDisplayMode(.inline)
+            .task {
+                await loadCoverForDetailIfNeeded()
+                await loadMyRegistration()
+                if isAdmin { await loadParticipants() }
+                await loadApprovedCountIfNeeded()
+            }
+            .onChange(of: showPublicAttendeeCountLocal) { _, new in
+                if new { Task { await loadApprovedCountIfNeeded() } }
+                else { Task { await MainActor.run { approvedCount = nil } } }
+            }
+            .fullScreenCover(isPresented: $showQRScanner) {
+                EventQRScannerSheet(
+                    eventId: e.id,
+                    onScanned: { payload, approve in
+                        showQRScanner = false
+                        Task {
+                            do {
+                                let ok = try await EventRegistrationService.processQRPayload(
+                                    eventId: UUID(uuidString: payload.e)!,
+                                    userId: UUID(uuidString: payload.u)!,
+                                    qrToken: payload.t,
+                                    newStatus: approve ? "approved" : "rejected"
+                                )
+                                if ok {
+                                    await loadParticipants()
+                                    if showPublicAttendeeCountLocal { await loadApprovedCountIfNeeded() }
+                                }
+                            } catch {}
+                        }
+                    },
+                    onCancel: { showQRScanner = false }
+                )
+            }
+        }
+    }
+
+    private var eventParticipationSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Divider()
+            Text(localized("events_participation_title"))
+                .font(.headline)
+                .foregroundColor(DS.Color.text)
+
+            if let reg = myRegistration {
+                if reg.status == "approved" {
+                    if showTicket {
+                        if let qrImage = QRCodeGenerator.generate(
+                            from: EventRegistrationService.qrPayloadString(
+                                eventId: reg.eventId,
+                                userId: reg.userId,
+                                qrToken: reg.qrToken
+                            )
+                        ) {
+                            Image(uiImage: qrImage)
+                                .interpolation(.none)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 160, height: 160)
+                                .padding(12)
+                                .background(DS.Color.card)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(DS.Color.stroke, lineWidth: 1))
+                        }
+                    } else {
+                        Button {
+                            showTicket = true
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "ticket.fill")
+                                Text(localized("events_show_ticket"))
+                            }
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(DS.Grad.brandGradient)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        Image(systemName: statusIcon(for: reg.status))
+                            .foregroundColor(statusColor(for: reg.status))
+                        Text(localized("events_status_\(reg.status)"))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundColor(DS.Color.text)
+                    }
+                }
+            } else {
+                Button {
+                    joinEvent()
+                } label: {
+                    HStack(spacing: 8) {
+                        if isJoining {
+                            ProgressView()
+                                .controlSize(.small)
+                                .tint(.white)
+                        } else {
+                            Image(systemName: "person.badge.plus")
+                        }
+                        Text(localized("events_join"))
+                    }
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(DS.Grad.brandGradient)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                .disabled(isJoining)
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// İsim yok — sadece onaylı sayı + bar (admin bu görünümü aç/kapatabilir)
+    private var publicApprovedCountSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Divider()
+            Text(localized("events_public_approved_title"))
+                .font(.headline)
+                .foregroundColor(DS.Color.text)
+            if approvedCountLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            } else {
+                let n = approvedCount ?? 0
+                Text(String(format: localized("events_public_approved_count_format"), n))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(DS.Color.subtext)
+                GeometryReader { geo in
+                    let ratio = min(Double(max(0, n)) / 40.0, 1.0)
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(DS.Color.card)
+                        Capsule()
+                            .fill(DS.Grad.brandGradient)
+                            .frame(width: max(4, geo.size.width * CGFloat(ratio)))
+                    }
+                }
+                .frame(height: 10)
+            }
+        }
+    }
+
+    private var adminParticipantsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Divider()
+            HStack {
+                Text(localized("events_participants_title"))
+                    .font(.headline)
+                    .foregroundColor(DS.Color.text)
+                Spacer()
+                Button {
+                    showQRScanner = true
+                } label: {
+                    Label(localized("events_scan_qr"), systemImage: "qrcode.viewfinder")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .tint(DS.Color.accent1)
+            }
+
+            Toggle(isOn: Binding(
+                get: { showPublicAttendeeCountLocal },
+                set: { new in
+                    showPublicAttendeeCountLocal = new
+                    Task { await saveShowPublicCount(new) }
+                }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(localized("events_participants_show_public_count"))
+                        .font(.subheadline.weight(.medium))
+                    Text(localized("events_participants_show_public_count_footer"))
+                        .font(.caption)
+                        .foregroundColor(DS.Color.subtext)
+                }
+            }
+            .disabled(savingPublicCountToggle)
+            .tint(DS.Color.accent1)
+
+            Picker("", selection: $participantFilter) {
+                Text(localized("events_participants_filter_all")).tag(ParticipantFilter.all)
+                Text(localized("events_participants_filter_pending")).tag(ParticipantFilter.pending)
+                Text(localized("events_participants_filter_approved")).tag(ParticipantFilter.approved)
+                Text(localized("events_participants_filter_rejected")).tag(ParticipantFilter.rejected)
+            }
+            .pickerStyle(.segmented)
+
+            if !participants.isEmpty {
+                Text(String(format: localized("events_participants_summary"), countsSummary.pending, countsSummary.approved, countsSummary.rejected))
+                    .font(.caption)
+                    .foregroundColor(DS.Color.subtext)
+            }
+
+            if participantsLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+            } else if participants.isEmpty {
+                Text(localized("events_participants_empty"))
+                    .font(.subheadline)
+                    .foregroundColor(DS.Color.subtext)
+                    .padding(.vertical, 8)
+            } else if filteredParticipants.isEmpty {
+                Text(localized("events_participants_filter_empty"))
+                    .font(.subheadline)
+                    .foregroundColor(DS.Color.subtext)
+                    .padding(.vertical, 8)
+            } else {
+                ForEach(filteredParticipants) { p in
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(p.displayName ?? String(p.userId.uuidString.prefix(8)))
+                                .font(.subheadline.weight(.medium))
+                                .foregroundColor(DS.Color.text)
+                            Text(localized("events_status_\(p.status)"))
+                                .font(.caption)
+                                .foregroundColor(statusColor(for: p.status))
+                        }
+                        Spacer(minLength: 8)
+                        participantActionButtons(for: p)
+                    }
+                    .padding(12)
+                    .background(DS.Color.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(DS.Color.stroke, lineWidth: 1))
+                }
+            }
+        }
+    }
+
+    private var filteredParticipants: [EventRegistration] {
+        switch participantFilter {
+        case .all: return participants
+        case .pending: return participants.filter { $0.status == "pending" }
+        case .approved: return participants.filter { $0.status == "approved" }
+        case .rejected: return participants.filter { $0.status == "rejected" }
+        }
+    }
+
+    private var countsSummary: (pending: Int, approved: Int, rejected: Int) {
+        let p = participants.filter { $0.status == "pending" }.count
+        let a = participants.filter { $0.status == "approved" }.count
+        let r = participants.filter { $0.status == "rejected" }.count
+        return (p, a, r)
+    }
+
+    @ViewBuilder
+    private func participantActionButtons(for p: EventRegistration) -> some View {
+        switch p.status {
+        case "pending":
+            HStack(spacing: 8) {
+                Button {
+                    approveReject(reg: p, status: "approved")
+                } label: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(.green)
+                }
+                .buttonStyle(.plain)
+                Button {
+                    approveReject(reg: p, status: "rejected")
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.red)
+                }
+                .buttonStyle(.plain)
+            }
+        case "approved":
+            Button {
+                approveReject(reg: p, status: "rejected")
+            } label: {
+                Label(localized("events_participants_reject"), systemImage: "xmark.circle.fill")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(.red)
+        case "rejected":
+            Button {
+                approveReject(reg: p, status: "approved")
+            } label: {
+                Label(localized("events_participants_approve_again"), systemImage: "checkmark.circle.fill")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(.green)
+        default:
+            EmptyView()
+        }
+    }
+
+    private func statusIcon(for status: String) -> String {
+        switch status {
+        case "approved": return "checkmark.circle.fill"
+        case "rejected": return "xmark.circle.fill"
+        default: return "clock.fill"
+        }
+    }
+
+    private func statusColor(for status: String) -> Color {
+        switch status {
+        case "approved": return .green
+        case "rejected": return .red
+        default: return DS.Color.brandOrange
+        }
+    }
+
+    private func loadCoverForDetailIfNeeded() async {
+        guard let url = e.coverURL else { return }
+        do {
+            let data = try await supabase.downloadEventCoverData(publicURL: url)
+            if let ui = UIImage(data: data) {
+                await MainActor.run { bigImage = ui }
+            } else {
+                await MainActor.run { coverDetailFailed = true }
+            }
+        } catch {
+            await MainActor.run { coverDetailFailed = true }
+        }
+    }
+
+    private func loadMyRegistration() async {
+        do {
+            let reg = try await EventRegistrationService.myRegistration(for: e.id)
+            await MainActor.run { myRegistration = reg }
+        } catch {}
+    }
+
+    private func loadParticipants() async {
+        await MainActor.run { participantsLoading = true }
+        do {
+            let list = try await EventRegistrationService.fetchParticipants(eventId: e.id)
+            await MainActor.run {
+                participants = list
+                participantsLoading = false
+            }
+        } catch {
+            await MainActor.run { participantsLoading = false }
+        }
+    }
+
+    private func loadApprovedCountIfNeeded() async {
+        guard showPublicAttendeeCountLocal else {
+            await MainActor.run { approvedCount = nil; approvedCountLoading = false }
+            return
+        }
+        await MainActor.run { approvedCountLoading = true }
+        do {
+            let n = try await EventRegistrationService.approvedCount(eventId: e.id)
+            await MainActor.run {
+                approvedCount = n
+                approvedCountLoading = false
+            }
+        } catch {
+            await MainActor.run {
+                approvedCount = nil
+                approvedCountLoading = false
+            }
+        }
+    }
+
+    private func saveShowPublicCount(_ value: Bool) async {
+        let revertTo = !value
+        await MainActor.run { savingPublicCountToggle = true }
+        do {
+            try await supabase.client
+                .from("events")
+                .update(["show_public_attendee_count": value])
+                .eq("id", value: e.id.uuidString)
+                .execute()
+            await MainActor.run { savingPublicCountToggle = false }
+        } catch {
+            await MainActor.run {
+                savingPublicCountToggle = false
+                showPublicAttendeeCountLocal = revertTo
+            }
+        }
+    }
+
+    private func joinEvent() {
+        guard !isJoining else { return }
+        isJoining = true
+        Task {
+            do {
+                let reg = try await EventRegistrationService.join(eventId: e.id)
+                await MainActor.run {
+                    myRegistration = reg
+                    isJoining = false
+                    onRegistrationChange?()
+                }
+                if showPublicAttendeeCountLocal { await loadApprovedCountIfNeeded() }
+            } catch {
+                await MainActor.run { isJoining = false }
+            }
+        }
+    }
+
+    private func approveReject(reg: EventRegistration, status: String) {
+        Task {
+            do {
+                try await EventRegistrationService.setStatus(registrationId: reg.id, status: status)
+                await loadParticipants()
+                if showPublicAttendeeCountLocal { await loadApprovedCountIfNeeded() }
+            } catch {}
         }
     }
 
@@ -699,153 +1220,258 @@ private struct EventDetailSheet: View {
     }
 }
 
+// MARK: - QR Scanner Sheet (Admin)
+private struct EventQRScannerSheet: View {
+    let eventId: UUID
+    var onScanned: (EventQRPayload, _ approve: Bool) -> Void
+    var onCancel: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var pendingPayload: EventQRPayload?
+    @State private var showActionSheet = false
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                QRScannerView(
+                    onScan: { payload in
+                        guard UUID(uuidString: payload.e) == eventId else { return }
+                        pendingPayload = payload
+                        showActionSheet = true
+                    },
+                    onCancel: { onCancel(); dismiss() }
+                )
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(localized("events_detail_close")) {
+                        onCancel()
+                        dismiss()
+                    }
+                    .foregroundColor(.white)
+                }
+            }
+            .confirmationDialog(localized("events_qr_scan_action_title"), isPresented: $showActionSheet) {
+                Button(localized("events_qr_approve")) {
+                    if let p = pendingPayload {
+                        onScanned(p, true)
+                        dismiss()
+                    }
+                }
+                Button(localized("events_qr_reject"), role: .destructive) {
+                    if let p = pendingPayload {
+                        onScanned(p, false)
+                        dismiss()
+                    }
+                }
+                Button(localized("events_delete_confirm_cancel"), role: .cancel) {
+                    pendingPayload = nil
+                }
+            } message: {
+                Text(localized("events_qr_scan_action_message"))
+            }
+        }
+    }
+}
+
 // MARK: - Add Event Sheet
 private struct AddEventSheet: View {
     private struct NewEventInsert: Encodable {
         let title: String
+        let subtitle: String?
         let location: String?
         let starts_at: String
+        let ends_at: String?
         let details: String?
         let status: String
         let show_in_app: Bool
+        let show_public_attendee_count: Bool
         let luma_url: String?
         let cover_url: String?
-    }
-
-    // Storage bucket configuration
-    private let coversBucket = "event-covers" // make sure this bucket exists and is public
-    private func detectMimeAndExt(for data: Data) -> (mime: String, ext: String) {
-        // very small signature check (PNG/JPEG), default jpeg
-        if data.count >= 8 {
-            let header = [UInt8](data.prefix(8))
-            // PNG: 89 50 4E 47 0D 0A 1A 0A
-            if header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47 {
-                return ("image/png", "png")
-            }
-        }
-        if data.count >= 3 {
-            let header3 = [UInt8](data.prefix(3))
-            // JPG: FF D8 FF
-            if header3[0] == 0xFF && header3[1] == 0xD8 && header3[2] == 0xFF {
-                return ("image/jpeg", "jpg")
-            }
-        }
-        return ("image/jpeg", "jpg")
     }
 
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var supabase: SupabaseManager
 
-    // Fixed location and map for all events
-    private let fixedLocation = "Arkhaus"
-    private let fixedMapQuery = "Terrace, Fulya, Hakkı Yeten Cd. No:13 Kat:18, 34365 Şişli/İstanbul"
-
-    // Form fields
     @State private var title: String = ""
-    @State private var lumaLink: String = ""
+    @State private var subtitle: String = ""
     @State private var startDate: Date = Date()
+    @State private var endDate: Date = Date().addingTimeInterval(3600)
+    @State private var useEndDate: Bool = false
+    @State private var location: String = "Arkhaus"
     @State private var details: String = ""
+    @State private var externalLink: String = ""
+    @State private var coverURLText: String = ""
     @State private var pickerItem: PhotosPickerItem? = nil
     @State private var imageData: Data? = nil
-
-    // Callback
-    let onSaved: () -> Void
-    @State private var coverURLText: String = ""
     @State private var isSaving: Bool = false
+    @State private var showPublicAttendeeCountOnCreate = false
+    @State private var saveError: String?
+
+    let onSaved: () -> Void
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Etkinlik Bilgileri") {
-                    TextField("Etkinlik Adı", text: $title)
+                Section {
+                    TextField(localized("events_form_title"), text: $title)
                         .foregroundColor(DS.Color.text)
-                    TextField("Luma Linki (https://…)", text: $lumaLink)
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.URL)
+                    TextField(localized("events_form_subtitle"), text: $subtitle)
                         .foregroundColor(DS.Color.text)
-                    TextField("Kapak Görseli URL (opsiyonel, https://…)", text: $coverURLText)
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.URL)
-                        .foregroundColor(DS.Color.text)
+                } header: {
+                    Text(localized("events_form_basic"))
                 }
                 .listRowBackground(DS.Color.card)
                 .foregroundStyle(DS.Color.text)
-                Section("Tarih ve Saat") {
-                    DatePicker("Başlangıç", selection: $startDate, displayedComponents: [.date, .hourAndMinute])
+
+                Section {
+                    DatePicker(localized("events_form_start"), selection: $startDate, displayedComponents: [.date, .hourAndMinute])
+                    Toggle(localized("events_form_use_end"), isOn: $useEndDate)
+                    if useEndDate {
+                        DatePicker(localized("events_form_end"), selection: $endDate, displayedComponents: [.date, .hourAndMinute])
+                    }
+                } header: {
+                    Text(localized("events_form_datetime"))
                 }
                 .listRowBackground(DS.Color.card)
                 .foregroundStyle(DS.Color.text)
                 .tint(.white)
-                Section("Konum") {
-                    HStack {
-                        Image(systemName: "mappin.and.ellipse")
-                            .foregroundColor(DS.Color.accent1)
-                        Text(fixedLocation)
-                            .foregroundColor(DS.Color.text)
-                    }
+
+                Section {
+                    TextField(localized("events_form_location"), text: $location)
+                        .foregroundColor(DS.Color.text)
+                } header: {
+                    Text(localized("events_form_place"))
                 }
                 .listRowBackground(DS.Color.card)
                 .foregroundStyle(DS.Color.text)
-                Section("Fotoğraf") {
-                    VStack(alignment: .leading, spacing: 8) {
+
+                Section {
+                    TextEditor(text: $details)
+                        .frame(minHeight: 140)
+                        .scrollContentBackground(.hidden)
+                        .background(DS.Color.card)
+                        .foregroundColor(DS.Color.text)
+                } header: {
+                    Text(localized("events_form_description"))
+                }
+                .listRowBackground(DS.Color.card)
+                .foregroundStyle(DS.Color.text)
+
+                Section {
+                    VStack(alignment: .leading, spacing: 0) {
                         if let data = imageData, let ui = UIImage(data: data) {
                             Image(uiImage: ui)
                                 .resizable()
                                 .scaledToFill()
-                                .frame(height: 180)
+                                .frame(height: 220)
                                 .frame(maxWidth: .infinity)
                                 .clipped()
                                 .cornerRadius(12)
-                        } else {
-                            Text("Bir kapak fotoğrafı ekleyin (opsiyonel)")
-                                .font(.footnote)
-                                .foregroundColor(DS.Color.subtext)
+                                .padding(.bottom, 16)
                         }
-                        PhotosPicker(selection: $pickerItem, matching: .images) {
-                            Label("Fotoğraf Seç", systemImage: "photo")
-                        }
-                        .onChange(of: pickerItem) { _, newItem in
-                            guard let item = newItem else { return }
-                            Task {
-                                if let data = try? await item.loadTransferable(type: Data.self) {
-                                    await MainActor.run { self.imageData = data }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(localized("events_form_cover_gallery_title"))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DS.Color.subtext)
+                            PhotosPicker(selection: $pickerItem, matching: .images) {
+                                Label(localized("events_form_pick_photo"), systemImage: "photo.on.rectangle.angled")
+                                    .font(.body.weight(.medium))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 12)
+                                    .padding(.horizontal, 14)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(DS.Color.accent1)
+                            .onChange(of: pickerItem) { _, item in
+                                guard let item else { return }
+                                Task {
+                                    if let result = try? await item.loadTransferable(type: ImageFile.self) {
+                                        await MainActor.run { imageData = result.data }
+                                    }
                                 }
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+
+                        Divider()
+                            .padding(.vertical, 18)
+
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(localized("events_form_cover_url_title"))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DS.Color.subtext)
+                            TextField(localized("events_form_cover_url_placeholder"), text: $coverURLText)
+                                .textInputAutocapitalization(.never)
+                                .keyboardType(.URL)
+                                .autocorrectionDisabled()
+                                .foregroundColor(DS.Color.text)
+                                .padding(12)
+                                .background(DS.Color.bg.opacity(0.6))
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .stroke(DS.Color.stroke, lineWidth: 1)
+                                )
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .padding(.vertical, 6)
+                } header: {
+                    Text(localized("events_form_cover"))
                 }
+                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 14, trailing: 16))
                 .listRowBackground(DS.Color.card)
                 .foregroundStyle(DS.Color.text)
-                Section("Açıklama") {
-                    TextEditor(text: $details)
-                        .frame(minHeight: 120)
-                        .scrollContentBackground(.hidden)
-                        .background(DS.Color.card)
+
+                Section {
+                    TextField("https://…", text: $externalLink)
+                        .textInputAutocapitalization(.never)
+                        .keyboardType(.URL)
                         .foregroundColor(DS.Color.text)
+                } header: {
+                    Text(localized("events_form_external_link"))
+                } footer: {
+                    Text(localized("events_form_external_footer"))
                 }
                 .listRowBackground(DS.Color.card)
                 .foregroundStyle(DS.Color.text)
+
+                Section {
+                    Toggle(localized("events_form_show_public_count"), isOn: $showPublicAttendeeCountOnCreate)
+                } footer: {
+                    Text(localized("events_form_show_public_count_footer"))
+                }
+                .listRowBackground(DS.Color.card)
+                .foregroundStyle(DS.Color.text)
+                .tint(DS.Color.accent1)
             }
             .background(DS.Color.bg)
             .tint(DS.Color.accent1)
             .scrollContentBackground(.hidden)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarBackground(DS.Color.bg, for: .navigationBar)
-            .navigationTitle("Yeni Etkinlik")
+            .navigationTitle(localized("events_form_nav_title"))
+            .alert(localized("events_cover_upload_failed_title"), isPresented: Binding(
+                get: { saveError != nil },
+                set: { if !$0 { saveError = nil } }
+            )) {
+                Button(localized("events_calendar_ok"), role: .cancel) { saveError = nil }
+            } message: {
+                Text(saveError ?? "")
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
+                    Button(localized("events_detail_close")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         save()
                     } label: {
                         HStack(spacing: 8) {
-                            Text("Kaydet")
-                            if isSaving {
-                                ProgressView()
-                                    .controlSize(.small)
-                            }
+                            Text(localized("common_save"))
+                            if isSaving { ProgressView().controlSize(.small) }
                         }
                     }
                     .buttonStyle(.borderedProminent)
@@ -858,74 +1484,62 @@ private struct AddEventSheet: View {
     }
 
     private var isValid: Bool {
-        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-        guard let url = URL(string: lumaLink.trimmingCharacters(in: .whitespacesAndNewlines)),
-              ["http", "https"].contains(url.scheme?.lowercased()) else { return false }
-        return true
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private func save() {
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedTitle.isEmpty else { return }
-        guard let luma = URL(string: lumaLink.trimmingCharacters(in: .whitespacesAndNewlines)),
-              ["http", "https"].contains(luma.scheme?.lowercased()) else { return }
-        if isSaving { return }
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, !isSaving else { return }
         isSaving = true
         let iso = ISO8601DateFormatter()
         let starts = iso.string(from: startDate)
-        let extra = details.trimmingCharacters(in: .whitespacesAndNewlines)
-        let fullDetails = extra.isEmpty ? nil : extra
+        let ends: String? = useEndDate ? iso.string(from: endDate) : nil
+        let sub = subtitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let loc = location.trimmingCharacters(in: .whitespacesAndNewlines)
+        let det = details.trimmingCharacters(in: .whitespacesAndNewlines)
+        let link = externalLink.trimmingCharacters(in: .whitespacesAndNewlines)
+        var lumaURL: String? = nil
+        if !link.isEmpty, let u = URL(string: link), ["http","https"].contains(u.scheme?.lowercased() ?? "") {
+            lumaURL = u.absoluteString
+        }
         let coverURLClean = coverURLText.trimmingCharacters(in: .whitespacesAndNewlines)
 
         Task {
             var coverValue: String? = coverURLClean.isEmpty ? nil : coverURLClean
-
-            // If no cover URL provided but a local image is picked, upload it to Storage and use its public URL
-            if coverValue == nil, let data = self.imageData {
-                let (mime, ext) = detectMimeAndExt(for: data)
-                let objectPath = "events/\(UUID().uuidString).\(ext)"
+            if coverValue == nil, let data = imageData {
                 do {
-                    try  await supabase.client.storage
-                        .from(coversBucket)
-                        .upload(objectPath, data: data, options: .init(contentType: mime, upsert: true))
-                    // build public URL (bucket must be public)
-                    coverValue = try supabase.client.storage
-                        .from(coversBucket)
-                        .getPublicURL(path: objectPath)
-                        .absoluteString
+                    coverValue = try await supabase.uploadEventCover(data)
                 } catch {
-#if DEBUG
-                    print("❌ storage upload error:", error.localizedDescription)
-#endif
+                    await MainActor.run {
+                        saveError = localized("events_cover_upload_failed_body") + "\n\n" + error.localizedDescription
+                        isSaving = false
+                    }
+                    return
                 }
             }
 
             do {
                 let payload = NewEventInsert(
-                    title: trimmedTitle,
-                    location: fixedLocation,
+                    title: t,
+                    subtitle: sub.isEmpty ? nil : sub,
+                    location: loc.isEmpty ? "Arkhaus" : loc,
                     starts_at: starts,
-                    details: fullDetails,
+                    ends_at: ends,
+                    details: det.isEmpty ? nil : det,
                     status: "published",
                     show_in_app: true,
-                    luma_url: luma.absoluteString,
+                    show_public_attendee_count: showPublicAttendeeCountOnCreate,
+                    luma_url: lumaURL,
                     cover_url: coverValue
                 )
-                try await supabase.client
-                    .from("events")
-                    .insert(payload)
-                    .execute()
-                await MainActor.run {
-                    onSaved()
-                    dismiss()
-                }
-                await MainActor.run { isSaving = false }
+                try await supabase.client.from("events").insert(payload).execute()
+                await MainActor.run { onSaved(); dismiss() }
             } catch {
 #if DEBUG
-                print("❌ insert event error:", error.localizedDescription)
+                print("❌ insert:", error)
 #endif
-                await MainActor.run { isSaving = false }
             }
+            await MainActor.run { isSaving = false }
         }
     }
 }

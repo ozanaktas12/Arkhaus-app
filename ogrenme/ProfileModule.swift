@@ -85,7 +85,7 @@ enum ProfileStore {
         let hasAny = !(name.isEmpty && email.isEmpty && note.isEmpty && interests.isEmpty)
         guard hasAny else { return nil }
 
-        var p = UserProfile(
+        let p = UserProfile(
             name: name,
             email: email,
             note: note,
@@ -102,11 +102,15 @@ enum ProfileStore {
 // MARK: - Profile Views
 // MARK: - Light card (Profile only) to match Events page
 private struct ProfileLightCard<Content: View>: View {
+    let compact: Bool
     let content: Content
-    init(@ViewBuilder _ c: () -> Content) { self.content = c() }
+    init(compact: Bool = false, @ViewBuilder _ c: () -> Content) {
+        self.compact = compact
+        self.content = c()
+    }
     var body: some View {
         content
-            .padding(DS.Metric.padding)
+            .padding(compact ? 12 : DS.Metric.padding)
             .background(DS.Color.card)
             .overlay(RoundedRectangle(cornerRadius: DS.Metric.radius)
                         .stroke(DS.Color.stroke, lineWidth: 1))
@@ -377,6 +381,10 @@ struct ProfileView: View {
     
 
 
+    @State private var myEventRegistrations: [EventRegistration] = []
+    @State private var eventTitles: [UUID: String] = [:]
+    @State private var profilePoints: Int = 0
+
     // Break up large view tree to help the compiler
     @ViewBuilder
     private func profileMainContent() -> some View {
@@ -400,7 +408,21 @@ struct ProfileView: View {
                     )
                 }
 
+                if supa.isAuthenticated {
+                    ProfileLightCard(compact: true) {
+                        ProfilePointsCard(points: profilePoints)
+                    }
+                }
 
+                // Etkinlik QR Kodlarım (katıldığı etkinlikler) — edit modunda gizle
+                if supa.isAuthenticated && !myEventRegistrations.isEmpty && !isEditing {
+                    ProfileLightCard {
+                        EventQRCodesSection(
+                            registrations: myEventRegistrations,
+                            eventTitles: eventTitles
+                        )
+                    }
+                }
 
                 if isEditing {
                     // PHOTO PICKER
@@ -591,6 +613,17 @@ struct ProfileView: View {
                         Text(localized("profile_sign_out_confirm_message"))
                     }
                     .task { await loadProfileFromSupabaseOrLocal() }
+                    .onReceive(NotificationCenter.default.publisher(for: .arkhausPointsDidUpdate)) { _ in
+                        Task { await refreshProfilePoints() }
+                    }
+                    .task(id: currentUser) {
+                        if !currentUser.isEmpty {
+                            await loadEventRegistrations()
+                        } else {
+                            myEventRegistrations = []
+                            eventTitles = [:]
+                        }
+                    }
                     .onChange(of: currentUser) { oldValue, newValue in
                         if oldValue != newValue {
                             Task { await self.loadProfileFromSupabaseOrLocal() }
@@ -687,6 +720,9 @@ struct ProfileView: View {
         linkLinkedIn = ""
         linkGitHub = ""
         linkDiscord = ""
+        myEventRegistrations = []
+        eventTitles = [:]
+        profilePoints = 0
     }
 
     // MARK: - Supabase sync helpers
@@ -730,6 +766,7 @@ struct ProfileView: View {
                 // Map Supabase fields to local UI model
                 self.name     = sp.display_name ?? ""
                 self.email    = sp.email ?? ""
+                self.profilePoints = sp.points ?? 0
                 self.bio      = sp.bio ?? ""
                 self.phone    = sp.phone ?? ""
                 self.location = sp.location ?? ""
@@ -752,6 +789,136 @@ struct ProfileView: View {
                     self.loadProfile()  // show cached copy
                 }
                 // If no cache exists, leave fields as-is (blank in-memory), await next successful fetch.
+            }
+        }
+    }
+
+    private func refreshProfilePoints() async {
+        guard supa.client.auth.currentUser != nil else { return }
+        if let sp = try? await supa.fetchMyProfile() {
+            await MainActor.run {
+                profilePoints = sp.points ?? 0
+                supa.cacheProfileLocally(sp)
+            }
+        }
+    }
+
+    private func loadEventRegistrations() async {
+        do {
+            let regs = try await EventRegistrationService.myRegistrations()
+            var titles: [UUID: String] = [:]
+            if !regs.isEmpty {
+                let eventIds = Set(regs.map { $0.eventId })
+                struct EventRow: Decodable { let id: UUID; let title: String }
+                let rows: [EventRow] = (try? await supa.client
+                    .from("events")
+                    .select("id,title")
+                    .in("id", values: Array(eventIds))
+                    .execute()
+                    .value) ?? []
+                for r in rows { titles[r.id] = r.title }
+            }
+            await MainActor.run {
+                myEventRegistrations = regs
+                eventTitles = titles
+            }
+        } catch {
+            await MainActor.run { myEventRegistrations = [] }
+        }
+    }
+}
+
+// MARK: - ArkHaus puanı
+private struct ProfilePointsCard: View {
+    let points: Int
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(DS.Grad.brandGradient)
+                    .frame(width: 36, height: 36)
+                Image(systemName: "star.circle.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(localized("profile_points_title"))
+                        .font(.arkBody(13).weight(.semibold))
+                        .foregroundStyle(DS.Color.text)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                    Spacer(minLength: 4)
+                    Text("\(points)")
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundStyle(DS.Color.text)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+                Text(localized("profile_points_footer"))
+                    .font(.arkBody(10))
+                    .foregroundStyle(DS.Color.subtext)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+// MARK: - Etkinlik QR Kodlarım
+private struct EventQRCodesSection: View {
+    let registrations: [EventRegistration]
+    let eventTitles: [UUID: String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "qrcode")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(DS.Color.brandOrange)
+                Text(localized("events_my_qr_codes"))
+                    .font(.arkBody(16).weight(.bold))
+                    .foregroundColor(DS.Color.text)
+                Spacer()
+            }
+
+            ForEach(registrations) { reg in
+                let title = eventTitles[reg.eventId] ?? String(reg.eventId.uuidString.prefix(8))
+                let statusColor: Color = reg.status == "approved" ? .green : (reg.status == "rejected" ? .red : DS.Color.brandOrange)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(DS.Color.text)
+                            .lineLimit(1)
+                        Spacer()
+                        Text(localized("events_status_\(reg.status)"))
+                            .font(.caption)
+                            .foregroundColor(statusColor)
+                    }
+                    if let qrImage = QRCodeGenerator.generate(
+                        from: EventRegistrationService.qrPayloadString(
+                            eventId: reg.eventId,
+                            userId: reg.userId,
+                            qrToken: reg.qrToken
+                        )
+                    ) {
+                        Image(uiImage: qrImage)
+                            .interpolation(.none)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 120, height: 120)
+                            .padding(8)
+                            .background(DS.Color.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(DS.Color.stroke, lineWidth: 1))
+                    }
+                }
+                .padding(12)
+                .background(DS.Color.card.opacity(0.5))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(DS.Color.stroke, lineWidth: 1))
             }
         }
     }

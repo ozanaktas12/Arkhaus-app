@@ -26,58 +26,15 @@ struct NewsView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
+            VStack(spacing: 12) {
                 if isLoading {
                     ProgressView().tint(DS.Color.accent1)
                 } else if let error {
                     Text(error).foregroundStyle(.red)
                 } else {
                     if showFilters {
-                        VStack(spacing: 12) {
-                            TextField("Search headlines…", text: $filter.query)
-                                .textFieldStyle(.roundedBorder)
-
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Topics").font(.caption).foregroundStyle(.secondary)
-                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 8)], spacing: 8) {
-                                    ForEach(NewsTopic.allCases, id: \.self) { t in
-                                        TopicChip(
-                                            topic: t,
-                                            isSelected: filter.allowedTopics.contains(t)
-                                        ) {
-                                            if filter.allowedTopics.contains(t) {
-                                                filter.allowedTopics.remove(t)
-                                            } else {
-                                                filter.allowedTopics.insert(t)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            HStack {
-                                DatePicker("Since", selection: Binding(
-                                    get: { filter.since ?? Calendar.current.date(byAdding: .day, value: -7, to: Date())! },
-                                    set: { filter.since = $0 }
-                                ), displayedComponents: .date)
-
-                                Toggle("Images only", isOn: $filter.imagesOnly)
-                            }
-
-                            Picker("Sort", selection: $filter.sort) {
-                                Text("Newest").tag(NewsFilter.SortOrder.newestFirst)
-                                Text("Oldest").tag(NewsFilter.SortOrder.oldestFirst)
-                            }
-                            .pickerStyle(.segmented)
-                        }
-                        .padding(.horizontal)
-                        .padding(.bottom, 8)
-                        .background(DS.Color.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(DS.Color.stroke))
-                        .shadow(color: SwiftUI.Color(light: .black.opacity(0.05), dark: .black.opacity(0.3)), 
-                               radius: DS.Metric.shadow, x: 0, y: 4)
-                        .padding(.horizontal)
+                        filterCard
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
                     List(displayedArticles) { a in
                         ArticleRow(article: a)
@@ -95,16 +52,16 @@ struct NewsView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarBackground(DS.Color.bg, for: .navigationBar)
             .preferredColorScheme(preferredColorScheme)
+            .searchable(text: $filter.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Başlık ara")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
-                        withAnimation { showFilters.toggle() }
+                        withAnimation(.easeInOut) { showFilters.toggle() }
                     } label: {
-                        Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
+                        Label("Filtre", systemImage: "line.3.horizontal.decrease.circle")
                     }
                 }
             }
-            .searchable(text: $filter.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search headlines")
         }
         .onAppear {
             // Only load once when view first appears
@@ -127,6 +84,120 @@ struct NewsView: View {
         }
     }
     
+    // MARK: - Filter Card
+    private var filterCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Search
+            HStack {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Başlık ara", text: $filter.query)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(DS.Color.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(DS.Color.stroke)
+            )
+
+            // Source locale (TR / Foreign / All)
+            HStack(spacing: 8) {
+                ForEach(NewsFilter.SourceLocale.allCases, id: \.self) { locale in
+                    Button {
+                        filter.sourceLocale = locale
+                    } label: {
+                        Text(labelFor(locale))
+                            .font(.footnote.weight(.semibold))
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .frame(maxWidth: .infinity)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(filter.sourceLocale == locale ? DS.Color.accent1 : DS.Color.card)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(filter.sourceLocale == locale ? DS.Color.accent1 : DS.Color.stroke, lineWidth: 1)
+                            )
+                            .foregroundStyle(filter.sourceLocale == locale ? SwiftUI.Color(light: .white, dark: .black) : DS.Color.text)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            // Sort buttons
+            HStack(spacing: 8) {
+                sortButton(title: "En yeni", systemImage: "arrow.down.circle", order: .newestFirst)
+                sortButton(title: "En eski", systemImage: "arrow.up.circle", order: .oldestFirst)
+            }
+
+            // Topics (Web3 Gaming hariç)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Konu seç").font(.caption).foregroundStyle(.secondary)
+                let topics = NewsTopic.allCases.filter { $0 != .web3Gaming }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 8)], spacing: 8) {
+                    ForEach(topics, id: \.self) { t in
+                        TopicChip(
+                            topic: t,
+                            isSelected: filter.allowedTopics.contains(t)
+                        ) {
+                            if filter.allowedTopics.contains(t) {
+                                filter.allowedTopics.remove(t)
+                            } else {
+                                filter.allowedTopics.insert(t)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .background(DS.Color.card)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(DS.Color.stroke))
+        .shadow(color: SwiftUI.Color(light: .black.opacity(0.05), dark: .black.opacity(0.3)),
+                radius: DS.Metric.shadow, x: 0, y: 4)
+        .padding(.horizontal)
+    }
+
+    private func sortButton(title: String, systemImage: String, order: NewsFilter.SortOrder) -> some View {
+        Button {
+            filter.sort = order
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage)
+                Text(title)
+            }
+            .font(.footnote.weight(.semibold))
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(filter.sort == order ? DS.Color.accent1 : DS.Color.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(filter.sort == order ? DS.Color.accent1 : DS.Color.stroke, lineWidth: 1)
+            )
+            .foregroundStyle(filter.sort == order ? SwiftUI.Color(light: .white, dark: .black) : DS.Color.text)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func labelFor(_ locale: NewsFilter.SourceLocale) -> String {
+        switch locale {
+        case .all: return "Hepsi"
+        case .turkish: return "Türkçe"
+        case .foreign: return "Yabancı"
+        }
+    }
+
     // MARK: - Color Scheme Helpers
     private var preferredColorScheme: ColorScheme? {
         switch userPreferredColorScheme {

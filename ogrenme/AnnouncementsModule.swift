@@ -227,22 +227,21 @@ struct SupaAnnouncementsService {
 }
 
 extension AnnouncementsStore {
-    func refreshFromRemote() {
-        Task { @MainActor in
-            do {
-                let remote = try await SupaAnnouncementsService.fetchAll()
-                if SERVER_FIRST_DEBUG {
+    func refreshFromRemote() async {
+        do {
+            let remote = try await SupaAnnouncementsService.fetchAll()
+            if SERVER_FIRST_DEBUG {
+                self.items = remote
+            } else {
+                if !remote.isEmpty {
                     self.items = remote
-                } else {
-                    if remote.isEmpty == false {
-                        self.items = remote
-                    } else {
-                        // keep local if server returned empty
-                    }
                 }
-            } catch {
-                // keep local cache on failure
             }
+            // Remote veriyi UserDefaults'a kaydet — bir sonraki açılışta
+            // ağ beklenmeden anında gösterilsin.
+            self.save()
+        } catch {
+            // Hata durumunda yerel cache korunur
         }
     }
 }
@@ -290,9 +289,9 @@ struct AnnouncementsStrip: View {
             AddAnnouncementSheet { new in store.add(new) }
                 .environmentObject(SupabaseManager.shared)
         }
-        .task { store.refreshFromRemote() }
+        .task { await store.refreshFromRemote() }
         .onReceive(NotificationCenter.default.publisher(for: .announcementsShouldRefresh)) { _ in
-            store.refreshFromRemote()
+            Task { await store.refreshFromRemote() }
         }
     }
 }
@@ -352,11 +351,10 @@ private struct AnnouncementCard: View {
 
             Spacer(minLength: 0)
         }
-        .onAppear {
-            if a.type == .poll {
-                pollVM.configure(announcement: a)
-                pollVM.load()
-            }
+        .task(id: a.id) {
+            guard a.type == .poll else { return }
+            pollVM.configure(announcement: a)
+            pollVM.load()
         }
         .padding(10)
         .frame(width: 240, height: 160, alignment: .top)
@@ -918,6 +916,10 @@ final class PollViewModel: ObservableObject {
 
     func configure(announcement: Announcement) {
         self.announcement = announcement
+        // Seçenek sayısını hemen ayarla — poll bloğu veri gelmeden önce de render edilsin.
+        if let options = announcement.pollOptions, !options.isEmpty {
+            self.counts = Array(repeating: 0, count: options.count)
+        }
     }
 
     func load() {

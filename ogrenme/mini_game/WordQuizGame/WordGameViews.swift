@@ -6,16 +6,55 @@
 //
 
 import SwiftUI
+import UIKit
 
 // MARK: - Root
 
 struct WordGameRootView: View {
     @StateObject private var vm = WordGameViewModel()
+    @State private var tab: Tab = .play
+    @State private var showTabChangeAlert = false
+
+    enum Tab: Hashable {
+        case play
+        case dashboard
+    }
 
     var body: some View {
+        TabView(selection: $tab) {
         NavigationStack {
             WordGameCategoryView()
+                    .environmentObject(vm)
+            }
+            .tabItem { Label("Oyun", systemImage: "gamecontroller.fill") }
+            .tag(Tab.play)
+
+            WordGameDashboardView()
                 .environmentObject(vm)
+                .tabItem { Label("Skorboard", systemImage: "chart.bar.fill") }
+                .tag(Tab.dashboard)
+        }
+        .onChange(of: tab) { oldValue, newValue in
+            // Oyun aktifken (playing durumunda) tab değişikliğini engelle
+            if vm.phase == .playing && newValue != .play {
+                // Oyun aktifken sadece "Oyun" tab'ına dönüşe izin ver
+                // Diğer tab'lara geçişi engelle
+                DispatchQueue.main.async {
+                    tab = oldValue
+                    showTabChangeAlert = true
+                }
+            }
+        }
+        .onChange(of: vm.phase) { _, newPhase in
+            // Oyun başladığında tab'ı "Oyun" tab'ına sabitle
+            if newPhase == .playing {
+                tab = .play
+            }
+        }
+        .alert("Oyun Devam Ediyor", isPresented: $showTabChangeAlert) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Oyunu bitirmeden tab değiştiremezsiniz. Önce oyunu bitirin veya çıkın.")
         }
     }
 }
@@ -35,19 +74,10 @@ struct WordGameCategoryView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            VStack(alignment: .leading, spacing: 10) {
-                Text(localized("wordquiz_difficulty_title"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                DifficultyCardsPicker(selected: $vm.selectedDifficulty)
-            }
-            .padding(.top, 4)
-
             VStack(spacing: 12) {
                 ForEach(WordCategory.allCases) { cat in
                     NavigationLink {
-                        WordGamePlayView(category: cat)
+                        DifficultySelectionView(category: cat)
                             .environmentObject(vm)
                     } label: {
                         HStack {
@@ -88,7 +118,65 @@ struct WordGameCategoryView: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.title3)
                 }
-                .accessibilityLabel(localized("common_close"))
+            }
+        }
+    }
+}
+
+// MARK: - Difficulty Step
+
+struct DifficultySelectionView: View {
+    @EnvironmentObject private var vm: WordGameViewModel
+    let category: WordCategory
+
+    @State private var goPlay = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text(category.displayName)
+                .font(.largeTitle.bold())
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text("Zorluk seç ve oyuna başla.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            DifficultyCardsPicker(selected: $vm.selectedDifficulty)
+                .padding(.bottom, 8)
+
+            Spacer()
+
+            Button {
+                vm.start(category: category)
+                goPlay = true
+            } label: {
+                Text("Oyunu Başlat")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.blue)
+            .controlSize(.large)
+
+            // iOS16+ navigationDestination yerine isActive NavigationLink uyarısından kaçınmak için:
+            .navigationDestination(isPresented: $goPlay) {
+                WordGamePlayView(category: category)
+                    .environmentObject(vm)
+            }
+        }
+        .padding()
+        .navigationTitle(localized("wordquiz_difficulty_title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                }
             }
         }
     }
@@ -107,73 +195,92 @@ struct WordGamePlayView: View {
     @State private var flashOpacity: Double = 0
     @State private var flashIsCorrect: Bool = false
 
-    @State private var pendingRestart: Bool = false
+    @State private var pendingContinue: Bool = false
+    @State private var timePulse: Bool = false
+    @State private var wrongPulse: Bool = false
+    @State private var lastTimeWarning: Int = .max
+    @State private var confettiTrigger: Int = 0
 
 
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                header
+        ZStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    header
 
-                Text(vm.promptText)
-                    .font(.title3.weight(.semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(.ultraThinMaterial)
-                    )
+                    Text(vm.promptText)
+                        .font(.title3.weight(.semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(.ultraThinMaterial)
+                        )
 
-                LetterBoxesView(slots: vm.answerSlots, activeIndex: vm.activeSlotIndex) { idx in
-                    vm.revealedLetter(at: idx)
-                }
-                .modifier(ShakeEffect(animatableData: shakeTrigger))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(flashIsCorrect ? Color.green : Color.red)
-                        .opacity(flashOpacity)
-                        .allowsHitTesting(false)
-                }
-
-                HintBarView(
-                    attemptsLeft: vm.attemptsLeft,
-                    attemptsTotal: vm.attemptsTotal,
-                    hintsLeft: vm.hintsLeft,
-                    hintsTotal: vm.hintsTotal
-                )
-
-                if !vm.incorrectGuesses.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(localized("wordquiz_wrong_guesses"))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-
-                        Text(vm.incorrectGuesses.joined(separator: ", "))
-                            .font(.callout)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    LetterBoxesView(slots: vm.answerSlots, activeIndex: vm.activeSlotIndex) { idx in
+                        vm.revealedLetter(at: idx)
                     }
-                    .padding(14)
-                    .background(
+                    .modifier(ShakeEffect(animatableData: shakeTrigger))
+                    .overlay {
                         RoundedRectangle(cornerRadius: 14)
-                            .fill(.ultraThinMaterial)
-                    )
-                }
+                            .fill(flashIsCorrect ? Color.green : Color.red)
+                            .opacity(flashOpacity)
+                            .allowsHitTesting(false)
+                    }
 
-                Spacer(minLength: 8)
+                    HintBarView(
+                        attemptsLeft: vm.attemptsLeft,
+                        attemptsTotal: vm.attemptsTotal,
+                        hintsLeft: vm.hintsLeft,
+                        hintsTotal: vm.hintsTotal
+                    )
+
+                    if !vm.incorrectGuesses.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(localized("wordquiz_wrong_guesses"))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+
+                            Text(vm.incorrectGuesses.joined(separator: ", "))
+                                .font(.callout)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding(14)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(.ultraThinMaterial)
+                        )
+                    }
+
+                    Spacer(minLength: 8)
+                }
+                .padding()
             }
-            .padding()
+
+            // Konfeti overlay (doğru cevapta)
+            if vm.showConfetti {
+                ConfettiView()
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
         }
         .safeAreaInset(edge: .bottom) {
-            guessArea
-                .padding([.horizontal, .bottom])
-                .background(
-                    Rectangle()
-                        .fill(.ultraThinMaterial)
-                        .ignoresSafeArea()
-                )
+            Group {
+                if vm.phase == .playing, vm.currentQuestion != nil {
+                    guessArea
+                } else if vm.currentQuestion != nil, vm.phase != .idle {
+                    continueArea
+                }
+            }
+            .padding([.horizontal, .bottom])
+            .background(
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .ignoresSafeArea()
+            )
         }
         .navigationTitle(category.displayName)
         .navigationBarTitleDisplayMode(.inline)
@@ -189,15 +296,6 @@ struct WordGamePlayView: View {
                 .accessibilityLabel(localized("common_back"))
             }
 
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showExitConfirm = true
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.title3)
-                }
-                .accessibilityLabel(localized("common_close"))
-            }
         }
         .onAppear {
             // Aynı category ekranına tekrar girince yeniden başlasın
@@ -206,8 +304,11 @@ struct WordGamePlayView: View {
             }
         }
         .onChange(of: vm.phase) { _, newValue in
-            if newValue == .won || newValue == .lost {
+            switch newValue {
+            case .roundWon, .roundMissed, .gameOver:
                 showResult = true
+            default:
+                break
             }
         }
         .onChange(of: vm.feedbackNonce) { _, _ in
@@ -221,19 +322,34 @@ struct WordGamePlayView: View {
             // Shake only on wrong
             if !vm.lastGuessWasCorrect {
                 withAnimation(.default) { shakeTrigger += 1 }
+                withAnimation(.easeOut(duration: 0.25)) { wrongPulse = true }
+                withAnimation(.easeIn(duration: 0.45).delay(0.25)) { wrongPulse = false }
+                UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+            } else {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                confettiTrigger += 1
+            }
+        }
+        .onChange(of: vm.timeRemaining) { oldValue, newValue in
+            // Time warning haptics at 10 and 5
+            if newValue <= 10, newValue > 0, newValue < oldValue, newValue != lastTimeWarning {
+                lastTimeWarning = newValue
+                let style: UIImpactFeedbackGenerator.FeedbackStyle = newValue <= 5 ? .heavy : .medium
+                UIImpactFeedbackGenerator(style: style).impactOccurred()
+                withAnimation(.easeInOut(duration: 0.35)) { timePulse = true }
+                withAnimation(.easeInOut(duration: 0.45).delay(0.35)) { timePulse = false }
             }
         }
         .sheet(isPresented: $showResult, onDismiss: {
-            if pendingRestart {
-                vm.playAgain()
-                pendingRestart = false
+            if pendingContinue {
+                vm.continueAfterResult()
+                pendingContinue = false
             }
         }) {
             WordGameResultView(
                 category: category,
-                onPlayAgain: {
-                    // First dismiss the sheet, then restart in onDismiss to avoid UI flash
-                    pendingRestart = true
+                onNextAction: {
+                    pendingContinue = true
                     showResult = false
                 }
             )
@@ -270,24 +386,57 @@ struct WordGamePlayView: View {
                 Text(String(format: localized("wordquiz_hints_format"), vm.hintsLeft))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Label("Bu el +\(vm.lastGain)", systemImage: "plus.circle.fill")
+                        .labelStyle(.titleAndIcon)
+                    Label("Toplam \(vm.score)", systemImage: "star.fill")
+                        .labelStyle(.titleAndIcon)
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(vm.lastGain > 0 ? .green : .secondary)
             }
 
             Spacer()
 
-            VStack(alignment: .trailing, spacing: 4) {
-                HStack(spacing: 6) {
-                    Image(systemName: "timer")
-                    Text("\(vm.timeRemaining)s")
+            VStack(spacing: 6) {
+                HStack(spacing: 10) {
+                    Label("\(vm.score)", systemImage: "star.fill")
+                        .labelStyle(.titleAndIcon)
+                        .font(.caption.weight(.semibold))
+                    Label("Streak \(vm.streak)", systemImage: "flame.fill")
+                        .labelStyle(.titleAndIcon)
+                        .font(.caption.weight(.semibold))
+                    Label("\(vm.missedQuestions)/3", systemImage: "xmark.octagon.fill")
+                        .labelStyle(.titleAndIcon)
+                        .font(.caption.weight(.semibold))
                 }
-                .font(.caption)
-                .foregroundStyle(vm.timeRemaining <= 10 ? .red : .secondary)
+                .foregroundStyle(.secondary)
 
-                if vm.totalTime > 0 {
-                    ProgressView(value: Double(vm.timeRemaining), total: Double(vm.totalTime))
-                        .frame(width: 90)
+                VStack(alignment: .trailing, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "timer")
+                        Text("\(vm.timeRemaining)s")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(timerColor)
+                    .scaleEffect(timePulse ? 1.08 : 1.0)
+
+                    if vm.totalTime > 0 {
+                        ProgressView(value: Double(vm.timeRemaining), total: Double(vm.totalTime))
+                            .frame(width: 120)
+                            .tint(timerColor)
+                    }
                 }
             }
         }
+    }
+
+    private var timerColor: Color {
+        guard vm.totalTime > 0 else { return .primary }
+        let ratio = Double(vm.timeRemaining) / Double(vm.totalTime)
+        if ratio > 0.66 { return .green }
+        if ratio > 0.33 { return .orange }
+        return .red
     }
 
     private var guessArea: some View {
@@ -354,7 +503,43 @@ struct WordGamePlayView: View {
             .controlSize(.large)
             .disabled(vm.phase != .playing || vm.guessText.count != vm.requiredInputCount)
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.red.opacity(wrongPulse ? 0.6 : 0.0), lineWidth: 2)
+        )
     }
+    
+    private var continueArea: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Label("Skor \(vm.score)", systemImage: "star.fill")
+                Label("Streak \(vm.streak)", systemImage: "flame.fill")
+                Label("\(vm.missedQuestions)/3", systemImage: "xmark.octagon.fill")
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+
+            Button {
+                vm.continueAfterResult()
+            } label: {
+                Text(vm.phase == .gameOver ? "Yeni Oyun" : "Sonraki Soru")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.blue)
+
+            Button {
+                showExitConfirm = true
+            } label: {
+                Text(localized("wordquiz_close"))
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+        }
+    }
+}
 struct OnScreenKeyboardView: View {
     let isEnabled: Bool
     let canTypeMore: Bool
@@ -366,9 +551,16 @@ struct OnScreenKeyboardView: View {
     private let row1 = ["Q","W","E","R","T","Y","U","I","O","P"]
     private let row2 = ["A","S","D","F","G","H","J","K","L"]
     private let row3 = ["Z","X","C","V","B","N","M"]
+    private let row0 = ["1","2","3","4","5","6","7","8","9","0"]
 
     var body: some View {
         VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                ForEach(row0, id: \.self) { k in
+                    KeyButton(title: k) { onLetter(k) }
+                        .disabled(!isEnabled || !canTypeMore)
+                }
+            }
             HStack(spacing: 6) {
                 ForEach(row1, id: \.self) { k in
                     KeyButton(title: k) { onLetter(k) }
@@ -398,10 +590,19 @@ struct OnScreenKeyboardView: View {
                 Spacer(minLength: 10)
             }
         }
-        .padding(12)
+        .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(.ultraThinMaterial)
+            LinearGradient(
+                colors: [Color.blue.opacity(0.25), Color.purple.opacity(0.25)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .shadow(color: .black.opacity(0.08), radius: 6, x: 0, y: 3)
         )
     }
 }
@@ -409,6 +610,7 @@ struct OnScreenKeyboardView: View {
 private struct KeyButton: View {
     let title: String
     let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: action) {
@@ -418,11 +620,28 @@ private struct KeyButton: View {
                 .frame(height: 44)
                 .frame(maxWidth: .infinity)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(.ultraThinMaterial)
+                    LinearGradient(
+                        colors: keyColors,
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .shadow(color: .black.opacity(0.06), radius: 3, x: 0, y: 2)
         }
         .buttonStyle(.plain)
+    }
+
+    private var keyColors: [Color] {
+        if colorScheme == .dark {
+            return [Color.white.opacity(0.18), Color.white.opacity(0.06)]
+        } else {
+            return [Color.white.opacity(0.65), Color.white.opacity(0.35)]
+        }
     }
 }
 
@@ -437,13 +656,21 @@ private struct KeyIconButton: View {
                 .frame(minWidth: 44)
                 .frame(height: 44)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(.ultraThinMaterial)
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.20), Color.white.opacity(0.08)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .shadow(color: .black.opacity(0.06), radius: 3, x: 0, y: 2)
         }
         .buttonStyle(.plain)
     }
-}
 }
 
 // MARK: - Result
@@ -451,19 +678,65 @@ private struct KeyIconButton: View {
 struct WordGameResultView: View {
     @EnvironmentObject private var vm: WordGameViewModel
     let category: WordCategory
-    let onPlayAgain: () -> Void
+    let onNextAction: () -> Void
 
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Image(systemName: vm.phase == .won ? "checkmark.seal.fill" : "xmark.seal.fill")
+                Image(systemName: vm.phase == .roundWon ? "checkmark.seal.fill" : "xmark.seal.fill")
                     .font(.system(size: 56))
                     .symbolRenderingMode(.hierarchical)
 
-                Text(vm.phase == .won ? localized("wordquiz_won") : localized("wordquiz_lost"))
+                Text(titleText)
                     .font(.largeTitle.bold())
+
+                VStack(spacing: 6) {
+                    Text("Bu el: +\(vm.lastGain)")
+                        .font(.headline)
+                        .foregroundStyle(.green)
+                    Text("Toplam skor: \(vm.score)")
+                        .font(.headline)
+                    Text("En iyi skor: \(vm.bestScore)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text("Streak: \(vm.streak) · Kaçan soru: \(vm.missedQuestions)/3")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                // Aksiyonlar öne çekildi ki çok aşağıda kalmasın
+                VStack(spacing: 10) {
+                    Button {
+                        onNextAction()
+                    } label: {
+                        Text(buttonTitle)
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(Color.accentColor)
+                            )
+                            .foregroundStyle(.white)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text(localized("wordquiz_close"))
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(.ultraThinMaterial)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
 
                 if let q = vm.currentQuestion {
                     VStack(alignment: .leading, spacing: 10) {
@@ -498,38 +771,6 @@ struct WordGameResultView: View {
                     )
                 }
 
-                HStack(spacing: 12) {
-                    Button {
-                        onPlayAgain()
-                    } label: {
-                        Text(localized("wordquiz_play_again"))
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(14)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .fill(Color.accentColor)
-                            )
-                            .foregroundStyle(.white)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        // kategori seçimine dönmek için sadece sheet'i kapatıyoruz
-                        dismiss()
-                    } label: {
-                        Text(localized("wordquiz_close"))
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(14)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .fill(.ultraThinMaterial)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-
                 Spacer(minLength: 8)
             }
             .padding()
@@ -538,9 +779,180 @@ struct WordGameResultView: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
+
+    private var titleText: String {
+        switch vm.phase {
+        case .roundWon:
+            return localized("wordquiz_won")
+        case .roundMissed:
+            return "Soru kaçtı"
+        case .gameOver:
+            return "Oyun bitti"
+        default:
+            return ""
+        }
+    }
+
+    private var buttonTitle: String {
+        vm.phase == .gameOver ? "Yeni Oyun" : "Sonraki Soru"
+    }
 }
 
 // MARK: - Components
+
+struct WordGameDashboardView: View {
+    @EnvironmentObject private var vm: WordGameViewModel
+    @State private var hasLoadedOnce = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                heroCard
+                statsCard
+                actions
+                leaderboardSection
+            }
+            .padding(.vertical)
+        }
+        .task {
+            if !hasLoadedOnce {
+                hasLoadedOnce = true
+                await vm.fetchLeaderboard()
+            }
+        }
+    }
+
+    private var heroCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Skorboard")
+                .font(.largeTitle.bold())
+            Text("En iyi skorun ve mevcut oyun skorun. Global liste yakında.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal)
+    }
+
+    private var statsCard: some View {
+        VStack(spacing: 12) {
+            statRow(title: "En İyi Skor", value: "\(vm.bestScore)", icon: "crown.fill", color: .orange)
+            statRow(title: "Mevcut Oyun Skoru", value: "\(vm.score)", icon: "star.fill", color: .yellow)
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(.ultraThinMaterial)
+        )
+        .padding(.horizontal)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 12) {
+        }
+        .padding(.horizontal)
+    }
+
+    private var leaderboardSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Global Skorboard")
+                    .font(.title2.weight(.bold))
+                Spacer()
+                Button {
+                    Task { await vm.fetchLeaderboard() }
+                } label: {
+                    Label("Yenile", systemImage: "arrow.clockwise")
+                        .labelStyle(.titleAndIcon)
+                }
+                .disabled(vm.isLoadingLeaderboard)
+            }
+
+            if vm.isLoadingLeaderboard {
+                ProgressView("Yükleniyor…")
+            } else if let err = vm.leaderboardError {
+                Text(err)
+                    .foregroundStyle(.red)
+                    .font(.callout)
+            } else if vm.leaderboard.isEmpty {
+                Text("Henüz skor yok.")
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(Array(vm.leaderboard.enumerated()), id: \.element.id) { idx, entry in
+                        LeaderRow(
+                            rank: idx + 1,
+                            entry: entry,
+                            isMe: entry.user_id == vm.currentUserId
+                        )
+                    }
+                }
+            }
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(.ultraThinMaterial)
+        )
+        .padding(.horizontal)
+    }
+
+    @ViewBuilder
+    private func statRow(title: String, value: String, icon: String, color: Color) -> some View {
+        HStack {
+            Label(title, systemImage: icon)
+                .font(.headline)
+            Spacer()
+            Text(value)
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(color)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.thinMaterial)
+        )
+    }
+
+    private var timerColor: Color {
+        guard vm.totalTime > 0 else { return .primary }
+        let ratio = Double(vm.timeRemaining) / Double(vm.totalTime)
+        if ratio > 0.66 { return .green }
+        if ratio > 0.33 { return .orange }
+        return .red
+    }
+}
+
+private struct LeaderRow: View {
+    let rank: Int
+    let entry: WordGameViewModel.LeaderEntry
+    let isMe: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("#\(rank)")
+                .font(.caption.weight(.bold))
+                .frame(width: 38, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.display_name ?? "Bilinmiyor")
+                    .font(isMe ? .headline.weight(.bold) : .headline)
+                Text("En iyi skor: \(entry.best_score)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(isMe ? Color.accentColor.opacity(0.12) : Color.clear)
+        )
+    }
+}
 
 struct DifficultyCardsPicker: View {
     @Binding var selected: WordGameViewModel.GameDifficulty

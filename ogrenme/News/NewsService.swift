@@ -202,6 +202,13 @@ struct NewsFilter: Equatable {
         var id: String { rawValue }
     }
 
+    enum SourceLocale: String, CaseIterable, Identifiable {
+        case all = "All"
+        case turkish = "Turkish"
+        case foreign = "Foreign"
+        var id: String { rawValue }
+    }
+
     /// Free‑text search across title and summary
     var query: String = ""
 
@@ -222,6 +229,9 @@ struct NewsFilter: Equatable {
 
     /// Sorting mode
     var sort: SortOrder = .newestFirst
+
+    /// Source locale filter
+    var sourceLocale: SourceLocale = .all
 }
 
 // MARK: - News aggregation service
@@ -298,6 +308,16 @@ enum NewsService {
                 let subs = classifySubtopics(for: article)
                 return !subs.isDisjoint(with: filter.allowedSubtopics)
             }
+        }
+
+        // 2.7) Source locale (Turkish / Foreign / All)
+        switch filter.sourceLocale {
+        case .all:
+            break
+        case .turkish:
+            result = result.filter { isTurkishArticle($0) }
+        case .foreign:
+            result = result.filter { !isTurkishArticle($0) }
         }
 
         // 3) Date threshold
@@ -422,6 +442,14 @@ enum NewsService {
             #endif
             return []
         }
+    }
+
+    // Heuristic: Turkish if feed source is tr_* OR title/summary has Turkish-specific chars
+    private static func isTurkishArticle(_ article: Article) -> Bool {
+        if article.feedSource?.rawValue.hasPrefix("tr_") == true { return true }
+        let text = (article.title + " " + (article.summary ?? "")).lowercased()
+        let turkishChars = ["ç","ğ","ı","i̇","ö","ş","ü"]
+        return turkishChars.contains(where: { text.contains($0) })
     }
 }
 

@@ -7,7 +7,7 @@
 
 import SwiftUI
 import GoogleSignIn
-import ReownAppKit
+
 
 @main
 struct ogrenmeApp: App {

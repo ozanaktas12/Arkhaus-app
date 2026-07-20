@@ -7,6 +7,7 @@
 
 import Foundation
 import AudioToolbox
+import Supabase
 
 @MainActor
 final class WordGameViewModel: ObservableObject {
@@ -14,10 +15,11 @@ final class WordGameViewModel: ObservableObject {
     // MARK: - Types
 
     enum Phase: Equatable {
-        case idle
-        case playing
-        case won
-        case lost
+        case idle          // henüz başlamadı
+        case playing       // aktif soru
+        case roundWon      // soru doğru bitti
+        case roundMissed   // soru kaçırıldı (oyun devam)
+        case gameOver      // 3 soru kaçtı
     }
 
     enum GameDifficulty: Int, CaseIterable, Equatable {
@@ -25,6 +27,8 @@ final class WordGameViewModel: ObservableObject {
         case medium = 2
         case hard = 3
     }
+
+    typealias LeaderEntry = SupabaseManager.LeaderboardRow
 
     // MARK: - Published UI State
 
@@ -43,6 +47,22 @@ final class WordGameViewModel: ObservableObject {
 
     @Published var attemptsLeft: Int = 3
     @Published var hintsLeft: Int = 0
+
+    /// Skor ve oyun istatistikleri
+    @Published var score: Int = 0
+    @Published var bestScore: Int = 0
+    @Published var streak: Int = 0
+    @Published var missedQuestions: Int = 0
+    @Published var questionsPlayed: Int = 0
+    @Published var lastGain: Int = 0
+
+    /// Leaderboard
+    @Published var leaderboard: [LeaderEntry] = []
+    @Published var isLoadingLeaderboard: Bool = false
+    @Published var leaderboardError: String? = nil
+    @Published var showConfetti: Bool = false
+
+    var currentUserId: UUID? { supabase.client.auth.currentUser?.id }
 
     /// Kullanıcı inputu
     @Published var guessText: String = ""
@@ -67,9 +87,13 @@ final class WordGameViewModel: ObservableObject {
     // MARK: - Private
 
     private let maxAttempts = 3
+    private let maxMissedQuestions = 3
+    private let bestScoreKey = "wordquiz.bestScore"
     private var allQuestions: [WordQuestion] = []
 
     private var timer: Timer?
+    private var wrongAttemptsThisQuestion: Int = 0
+    private let supabase = SupabaseManager.shared
 
     // MARK: - Sound (System)
 
@@ -100,6 +124,7 @@ final class WordGameViewModel: ObservableObject {
 
     init() {
         self.allQuestions = Self.loadQuestionsFromBundle()
+        self.bestScore = UserDefaults.standard.integer(forKey: bestScoreKeyForCurrentUser())
         // İstersen burada otomatik idle mesajı koyabiliriz
         if allQuestions.isEmpty {
             self.message = "Soru bankası yüklenemedi (word_questions.json)."
@@ -124,9 +149,17 @@ final class WordGameViewModel: ObservableObject {
 
         timeRemaining = 0
         totalTime = 0
+
+        score = 0
+        streak = 0
+        missedQuestions = 0
+        questionsPlayed = 0
+        wrongAttemptsThisQuestion = 0
+        lastGain = 0
     }
 
     func start(category: WordCategory) {
+        // Yeni oturum: tüm sayaçları sıfırla
         selectedCategory = category
         guard let q = pickRandomQuestion(for: category, difficulty: selectedDifficulty) else {
             phase = .idle
@@ -134,17 +167,30 @@ final class WordGameViewModel: ObservableObject {
             message = "Bu kategoride soru bulunamadı."
             return
         }
-        startRound(with: q)
+        score = 0
+        streak = 0
+        missedQuestions = 0
+        questionsPlayed = 0
+        wrongAttemptsThisQuestion = 0
+        lastGain = 0
+        startRound(with: q, keepScore: true)
     }
 
-    /// Aynı kategoride yeni bir soru ile yeniden başlat
-    func playAgain() {
-        guard let cat = selectedCategory else {
-            phase = .idle
-            message = "Önce kategori seçmelisin."
+    /// Sonraki soruya geç veya oyun bitti ise yeni oturumu başlat.
+    func continueAfterResult() {
+        guard let cat = selectedCategory else { return }
+
+        if phase == .gameOver {
+            start(category: cat) // yeni oturum
             return
         }
-        start(category: cat)
+
+        guard let next = pickRandomQuestion(for: cat, difficulty: selectedDifficulty) else {
+            phase = .idle
+            message = "Yeni soru bulunamadı."
+            return
+        }
+        startRound(with: next, keepScore: true)
     }
 
     /// Mini bar aksiyonları
@@ -199,9 +245,7 @@ final class WordGameViewModel: ObservableObject {
             lastGuessWasCorrect = true
             feedbackNonce += 1
 
-            phase = .won
-            message = "Doğru!"
-            stopTimer()
+            handleCorrectAnswer(for: q)
             return
         }
 
@@ -211,14 +255,16 @@ final class WordGameViewModel: ObservableObject {
         feedbackNonce += 1
 
         // yanlışsa deneme düşür
-        attemptsLeft -= 1
+        wrongAttemptsThisQuestion += 1
+        attemptsLeft = max(0, maxAttempts - wrongAttemptsThisQuestion)
         incorrectGuesses.append(reconstructed)
         message = "Yanlış. Kalan deneme: \(attemptsLeft)"
 
-        if attemptsLeft <= 0 {
-            phase = .lost
-            message = "Hakkın bitti. Doğru cevap: \(q.normalizedAnswer)"
-            stopTimer()
+        if wrongAttemptsThisQuestion >= maxAttempts {
+            handleMissedQuestion(
+                answer: q.normalizedAnswer,
+                reason: "Bu soruyu bilemedin. Doğru cevap: \(q.normalizedAnswer)"
+            )
         }
     }
 
@@ -400,9 +446,10 @@ final class WordGameViewModel: ObservableObject {
                 self.timeRemaining -= 1
                 if self.timeRemaining <= 0 {
                     self.timeRemaining = 0
-                    self.phase = .lost
-                    self.message = "Süre bitti. Doğru cevap: \(WordQuestion.normalize(q.answer).uppercased(with: Locale(identifier: "en_US_POSIX")))"
-                    self.stopTimer()
+                    self.handleMissedQuestion(
+                        answer: WordQuestion.normalize(q.answer),
+                        reason: "Süre bitti. Doğru cevap: \(WordQuestion.normalize(q.answer).uppercased(with: Locale(identifier: "en_US_POSIX")))"
+                    )
                 }
             }
         }
@@ -416,12 +463,19 @@ final class WordGameViewModel: ObservableObject {
         timer = nil
     }
 
-    private func startRound(with q: WordQuestion) {
+    private func startRound(with q: WordQuestion, keepScore: Bool = false) {
         currentQuestion = q
         phase = .playing
 
         attemptsLeft = maxAttempts
         hintsLeft = q.hintAllowance
+        wrongAttemptsThisQuestion = 0
+        if !keepScore {
+            score = 0
+            streak = 0
+            missedQuestions = 0
+            questionsPlayed = 0
+        }
 
         guessText = ""
         revealedIndices = []
@@ -429,6 +483,138 @@ final class WordGameViewModel: ObservableObject {
         message = nil
 
         startTimer(for: q)
+    }
+
+    // MARK: - Scoring & Round Outcome
+
+    private func handleCorrectAnswer(for q: WordQuestion) {
+        stopTimer()
+        streak += 1
+        let gained = pointsForCorrectAnswer(question: q)
+        score += gained
+        lastGain = gained
+        updateBestScoreIfNeeded()
+        showConfetti = true
+
+        questionsPlayed += 1
+        phase = .roundWon
+        message = "Doğru! +\(gained) puan"
+        wrongAttemptsThisQuestion = 0
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.showConfetti = false
+        }
+        Task { await PointsService.claimDailyGamePoints() }
+    }
+
+    private func handleMissedQuestion(answer: String, reason: String) {
+        stopTimer()
+        streak = 0
+        wrongAttemptsThisQuestion = 0
+        questionsPlayed += 1
+        missedQuestions += 1
+        attemptsLeft = 0
+        lastGain = 0
+
+        let normalized = WordQuestion.normalize(answer).uppercased(with: Locale(identifier: "en_US_POSIX"))
+        let msg = reason.isEmpty ? "Soru kaçtı. Doğru cevap: \(normalized)" : reason
+        message = msg
+
+        if missedQuestions >= maxMissedQuestions {
+            phase = .gameOver
+            updateBestScoreIfNeeded()
+        } else {
+            phase = .roundMissed
+        }
+    }
+
+    private func pointsForCorrectAnswer(question: WordQuestion) -> Int {
+        // Daha büyük sayılar: kelime uzunluğu ve zorluk ile ölçeklenir.
+        let base = 500 + (question.answerLetterCount * 120) + (selectedDifficulty.rawValue * 150)
+
+        // Yanlış deneme azaltması (negatif yok). 0 hata = 1.0, 1 hata = 0.8, 2 hata = 0.6
+        let attemptPenalty = max(0.5, 1.0 - (Double(wrongAttemptsThisQuestion) * 0.20))
+
+        // Süreye bağlı: kalan süre oranına göre 0.6 - 1.2 arası
+        let timeRatio: Double
+        if totalTime > 0 {
+            timeRatio = max(0.0, min(1.0, Double(timeRemaining) / Double(totalTime)))
+        } else {
+            timeRatio = 1.0
+        }
+        let timeFactor = 0.6 + (0.6 * timeRatio)
+
+        // Streak bonus: her ekstra doğru +10% çarpan
+        let streakFactor = 1.0 + (Double(max(0, streak - 1)) * 0.10)
+
+        let raw = Double(base) * attemptPenalty * timeFactor * streakFactor
+        return max(100, Int(raw.rounded()))
+    }
+
+    private func updateBestScoreIfNeeded() {
+        let key = bestScoreKeyForCurrentUser()
+        if score > bestScore {
+            bestScore = score
+            UserDefaults.standard.set(score, forKey: key)
+            Task { await submitBestScoreToLeaderboard(newScore: score) }
+        }
+    }
+
+    // MARK: - Leaderboard (Supabase)
+
+    private func currentDisplayName() -> String {
+        // Eğer profilde display_name yoksa email ya da kısa user id'yi kullan
+        if let session = supabase.session {
+            if let fullNameJSON = session.user.userMetadata["full_name"],
+               let name = fullNameJSON.stringValue,
+               !name.isEmpty { return name }
+            if let email = session.user.email { return email }
+            return session.user.id.uuidString.prefix(8) + "…"
+        }
+        return "Guest"
+    }
+
+    private func bestScoreKeyForCurrentUser() -> String {
+        if let uid = supabase.client.auth.currentUser?.id.uuidString {
+            return "\(bestScoreKey).\(uid)"
+        }
+        return bestScoreKey // fallback (anon)
+    }
+
+    private func submitBestScoreToLeaderboard(newScore: Int) async {
+        guard supabase.client.auth.currentUser != nil else { return }
+        let name = currentDisplayName()
+
+        // Sunucu tarafında en güvenlisi: leaderboard tablosunda ON CONFLICT ile greatest() kullanmak.
+        // Bu çağrı yalnızca local best'i aşınca gidiyor; yine de backend'de greatest ile korunmalı.
+        do {
+            try await supabase.upsertLeaderboard(bestScore: newScore, displayName: name)
+        } catch {
+            // Sessizce yut; UI'ya mesaj basmıyoruz
+            #if DEBUG
+            print("❌ leaderboard upsert:", error)
+            #endif
+        }
+    }
+
+    func fetchLeaderboard(limit: Int = 50) async {
+        await MainActor.run {
+            isLoadingLeaderboard = true
+            leaderboardError = nil
+        }
+
+        do {
+            let rows = try await supabase.fetchLeaderboard(limit: limit)
+
+            await MainActor.run {
+                self.leaderboard = rows
+                self.isLoadingLeaderboard = false
+            }
+        } catch {
+            await MainActor.run {
+                self.leaderboardError = error.localizedDescription
+                self.isLoadingLeaderboard = false
+            }
+        }
     }
 
     private func pickRandomQuestion(for category: WordCategory, difficulty: GameDifficulty) -> WordQuestion? {

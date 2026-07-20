@@ -115,6 +115,11 @@ struct MiniGameView: View {
                 .allowsHitTesting(true)
             }
             .animation(.easeInOut(duration: 0.15), value: state.isGameOver)
+            .onDisappear {
+                if state.score > 0 {
+                    Task { await PointsService.claimDailyGamePoints() }
+                }
+            }
             .onAppear {
                 let s = GameScene(size: geo.size, state: state)
                 s.scaleMode = .resizeFill

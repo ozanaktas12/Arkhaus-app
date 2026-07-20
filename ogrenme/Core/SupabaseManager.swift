@@ -63,9 +63,15 @@ final class SupabaseManager: ObservableObject {
     // Init
     private init() {
         // 1) Build the client (sync, no await) — docs: "Initializing"
+        // emitLocalSessionAsInitialSession: supabase-swift uyarısı ve gelecek major sürüm davranışı
         self.client = SupabaseClient(
             supabaseURL: SupabaseConfig.url,
-            supabaseKey: SupabaseConfig.anonKey
+            supabaseKey: SupabaseConfig.anonKey,
+            options: SupabaseClientOptions(
+                auth: SupabaseClientOptions.AuthOptions(
+                    emitLocalSessionAsInitialSession: true
+                )
+            )
         )
 
         // 2) Seed current (cached) session without network — docs: "Retrieve a session"
@@ -257,6 +263,23 @@ extension SupabaseManager {
         // Optionally ensure a profile row exists for this user.
         try? await self.ensureMyProfile()
     }
+
+    /// Sign in with Apple (native ID token + raw nonce; nonce must match SHA256 sent to `ASAuthorizationAppleIDRequest`).
+    func signInWithApple(idToken: String, nonce: String) async throws {
+        let creds = OpenIDConnectCredentials(
+            provider: .apple,
+            idToken: idToken,
+            accessToken: nil,
+            nonce: nonce
+        )
+        _ = try await client.auth.signInWithIdToken(credentials: creds)
+        await MainActor.run {
+            self.isAuthenticated = true
+            self.session = client.auth.currentSession
+            exportSessionToUserDefaults()
+        }
+        try? await ensureMyProfile()
+    }
 }
 
 // MARK: - Profiles (DB) — minimal helpers
@@ -278,6 +301,8 @@ struct Profile: Codable, Identifiable {
         var interests: [String]?
     }
     var extras: Extras?
+    /// ArkHaus puanı (supabase_points_system.sql — `profiles.points`)
+    var points: Int?
 }
 
 extension SupabaseManager {
@@ -432,6 +457,49 @@ extension SupabaseManager {
     }
 }
 
+// MARK: - Leaderboard (Word Game)
+extension SupabaseManager {
+    struct LeaderboardRow: Codable, Identifiable {
+        let user_id: UUID
+        let display_name: String?
+        let best_score: Int
+        let updated_at: Date?
+        var id: UUID { user_id }
+    }
+
+    private struct LeaderboardUpsert: Encodable {
+        let user_id: UUID
+        let display_name: String
+        let best_score: Int
+        let updated_at: String
+    }
+
+    func upsertLeaderboard(bestScore: Int, displayName: String) async throws {
+        guard let uid = client.auth.currentUser?.id else { throw URLError(.userAuthenticationRequired) }
+        let payload = LeaderboardUpsert(
+            user_id: uid,
+            display_name: displayName,
+            best_score: bestScore,
+            updated_at: ISO8601DateFormatter().string(from: Date())
+        )
+        _ = try await client
+            .from("leaderboard")
+            .upsert(payload, onConflict: "user_id")
+            .execute()
+    }
+
+    func fetchLeaderboard(limit: Int = 50) async throws -> [LeaderboardRow] {
+        let response: PostgrestResponse<[LeaderboardRow]> = try await client
+            .from("leaderboard")
+            .select()
+            .order("best_score", ascending: false)
+            .order("updated_at", ascending: true)
+            .limit(limit)
+            .execute()
+        return response.value
+    }
+}
+
 // MARK: - Storage (Event Covers)
 extension SupabaseManager {
     /// Public bucket name for event covers. Make sure this exists and is public.
@@ -464,18 +532,69 @@ extension SupabaseManager {
         return publicURL
     }
 
+    /// `.../object/public/event-covers/<object path>` içindeki nesne yolu (örn. `events/uuid.jpg`).
+    /// Supabase Swift `getPublicURL` biçimi: `.../object/public/<bucket>/<path>` (host üzerinde `/storage/v1` öneki olabilir).
+    func storageObjectPathFromPublicCoverURL(_ url: URL) -> String? {
+        let bucket = Self.coversBucket
+        let segments = url.path.split(separator: "/").map(String.init)
+        for i in 0 ..< max(0, segments.count - 2) {
+            if segments[i].lowercased() == "object",
+               segments[i + 1].lowercased() == "public",
+               segments[i + 2].caseInsensitiveCompare(bucket) == .orderedSame {
+                let rest = segments.dropFirst(i + 3).joined(separator: "/")
+                if !rest.isEmpty { return rest.removingPercentEncoding ?? rest }
+            }
+        }
+        let s = url.absoluteString
+        let markers = [
+            "/storage/v1/object/public/\(bucket)/",
+            "/object/public/\(bucket)/",
+        ]
+        for marker in markers {
+            if let range = s.range(of: marker, options: .caseInsensitive) {
+                var raw = String(s[range.upperBound...])
+                if let q = raw.firstIndex(of: "?") { raw = String(raw[..<q]) }
+                if let h = raw.firstIndex(of: "#") { raw = String(raw[..<h]) }
+                let decoded = raw.removingPercentEncoding ?? raw
+                if !decoded.isEmpty { return decoded }
+            }
+        }
+        return nil
+    }
+
+    /// Önce herkese açık URL; başarısız veya boşsa (ör. bucket private) oturumla Storage indirme.
+    func downloadEventCoverData(publicURL: URL) async throws -> Data {
+        var req = URLRequest(url: publicURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 45)
+        req.setValue("*/*", forHTTPHeaderField: "Accept")
+        var sessionError: Error?
+        do {
+            let (data, response) = try await URLSession.shared.data(for: req)
+            let code = (response as? HTTPURLResponse)?.statusCode ?? -1
+            if (200 ... 299).contains(code), data.count >= 32 {
+                return data
+            }
+        } catch {
+            sessionError = error
+        }
+        guard let path = storageObjectPathFromPublicCoverURL(publicURL) else {
+            let msg = sessionError?.localizedDescription ?? "URL is not a Supabase public cover link and direct download failed."
+            throw NSError(domain: "EventCover", code: 1, userInfo: [NSLocalizedDescriptionKey: msg])
+        }
+        let trimmed = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return try await client.storage.from(Self.coversBucket).download(path: trimmed)
+    }
+
     /// Delete an event cover by its public URL (best-effort; ignores errors).
     /// Use when you delete the event and want to optionally remove its cover from Storage.
     func deleteEventCoverIfPossible(publicURL: String) async {
         guard
             let url = URL(string: publicURL),
-            let range = url.absoluteString.range(of: "/storage/v1/object/public/\(Self.coversBucket)/")
+            let objectPath = storageObjectPathFromPublicCoverURL(url)
         else { return }
-        let objectPath = String(url.absoluteString[range.upperBound...])
         do {
             try await client.storage
                 .from(Self.coversBucket)
-                .remove(paths: [objectPath])
+                .remove(paths: [objectPath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))])
         } catch {
             #if DEBUG
             print("⚠️ deleteEventCoverIfPossible error:", error.localizedDescription)
@@ -595,12 +714,13 @@ extension SupabaseManager {
 
     /// Update existing vote for this announcement (change option).
     func updateVote(announcementID: UUID, optionIndex: Int) async throws -> Void {
-        guard client.auth.currentSession != nil else { throw URLError(.userAuthenticationRequired) }
+        guard let uid = client.auth.currentSession?.user.id else { throw URLError(.userAuthenticationRequired) }
         let payload = VoteUpdate(option_index: optionIndex)
         _ = try await client
             .from("poll_votes")
             .update(payload)
             .eq("announcement_id", value: announcementID)
+            .eq("user_id", value: uid)
             .execute()
     }
 }

@@ -4,3 +4,9 @@ DerivedData/
 *.xcuserstate
 build/
 .build/
+
+# Secrets / local config
+ogrenme/Config/Development.xcconfig
+
+# WIP React Native port (not published)
+react_native_port/

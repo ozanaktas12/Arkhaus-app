@@ -11,6 +11,7 @@ import GoogleSignInSwift
 import MapKit
 import CryptoKit
 import Security
+import AuthenticationServices
 
 struct ContentView: View {
     @EnvironmentObject var supabase: SupabaseManager
@@ -53,7 +54,16 @@ struct ContentView: View {
                         }
                     )
                     .onAppear {
-                        updateAllTabBars()
+                        // İlk görünümde ve authentication sonrası tab bar'ı güncelle
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            updateAllTabBars()
+                        }
+                    }
+                    .onChange(of: supabase.isAuthenticated) { _, _ in
+                        // Authentication state değiştiğinde tab bar'ı güncelle
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                            updateAllTabBars()
+                        }
                     }
                     .onChange(of: effectiveColorScheme) { _, _ in
                         updateAllTabBars()
@@ -61,6 +71,7 @@ struct ContentView: View {
                     .onChange(of: userPreferredColorScheme) { _, _ in
                         updateAllTabBars()
                     }
+                    .pointsSessionTracking()
                 } else {
                     SupabaseLoginView()
                 }
@@ -140,6 +151,11 @@ struct ContentView: View {
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
         
+        // Glassmorphism'i kaldır ama safe area'ya saygı göster
+        // isTranslucent = true bırakıyoruz ki tab bar normal pozisyonunda kalsın
+        tabBar.backgroundImage = UIImage()
+        tabBar.shadowImage = UIImage()
+        
         // Ekstra: tint color'ı da güncelle
         tabBar.tintColor = isDark ? .white : .black
         tabBar.unselectedItemTintColor = isDark ? UIColor.white.withAlphaComponent(0.6) : UIColor.black.withAlphaComponent(0.4)
@@ -155,7 +171,10 @@ struct ContentView: View {
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
         
-        // Arka plan rengi
+        // Glassmorphism efektini tamamen kaldır
+        appearance.backgroundEffect = nil
+        
+        // Arka plan rengi - tam opak
         appearance.backgroundColor = isDark ? UIColor.black : UIColor.white
         
         // Icon renkleri
@@ -188,6 +207,10 @@ private struct TabBarAccessor: UIViewControllerRepresentable {
     
     func updateUIViewController(_ uiViewController: InvisibleViewController, context: Context) {
         uiViewController.perform = perform
+        // Her update'te de tab bar'ı güncelle (Google Sign-In sonrası için)
+        DispatchQueue.main.async {
+            uiViewController.perform(uiViewController.tabBarController)
+        }
     }
     
     class InvisibleViewController: UIViewController {
@@ -204,6 +227,12 @@ private struct TabBarAccessor: UIViewControllerRepresentable {
         
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
+            perform(self.tabBarController)
+        }
+        
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            // View görünmeden önce de tab bar'ı güncelle
             perform(self.tabBarController)
         }
     }
@@ -505,10 +534,56 @@ struct HomeView: View {
 
 
 
+// MARK: - Sign in with Apple (nonce helpers; GoTrue / Supabase örneğiyle uyumlu)
+private func randomNonceForAppleSignIn(length: Int = 32) -> String {
+    precondition(length > 0)
+    var randomBytes = [UInt8](repeating: 0, count: length)
+    let status = SecRandomCopyBytes(kSecRandomDefault, randomBytes.count, &randomBytes)
+    if status != errSecSuccess {
+        fatalError("SecRandomCopyBytes failed: \(status)")
+    }
+    let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+    return String(randomBytes.map { charset[Int($0) % charset.count] })
+}
+
+private func sha256HexForAppleNonce(_ input: String) -> String {
+    let data = Data(input.utf8)
+    let hashed = SHA256.hash(data: data)
+    return hashed.map { String(format: "%02x", $0) }.joined()
+}
+
+/// Apple sheet iptal / simülatör hataları için kullanıcıya anlamlı mesaj (nil = mesaj gösterme).
+private func messageForAppleAuthorizationFailure(_ error: Error) -> String? {
+    let ns = error as NSError
+    guard ns.domain == ASAuthorizationError.errorDomain else {
+        let s = error.localizedDescription
+        return s.isEmpty ? localized("auth_apple_error_unknown") : s
+    }
+    switch ns.code {
+    case ASAuthorizationError.canceled.rawValue:
+        return nil
+    case ASAuthorizationError.unknown.rawValue, ASAuthorizationError.failed.rawValue:
+#if targetEnvironment(simulator)
+        return localized("auth_apple_simulator_hint")
+#else
+        return localized("auth_apple_error_unknown")
+#endif
+    default:
+        let s = error.localizedDescription
+        return s.isEmpty ? localized("auth_apple_error_unknown") : s
+    }
+}
+
 // MARK: - Authentication
 private enum AuthMode: String, CaseIterable, Identifiable {
-    case login = "Login", signup = "Sign Up"
+    case login, signup
     var id: String { rawValue }
+    var titleKey: String {
+        switch self {
+        case .login: return "auth_mode_login"
+        case .signup: return "auth_mode_signup"
+        }
+    }
 }
 
 struct AuthView: View {
@@ -528,7 +603,7 @@ struct AuthView: View {
 
                 ScrollView {
                     VStack(spacing: 16) {
-                        Text("Arkhaus Access")
+                        Text(localized("auth_arkhaus_access"))
                             .font(.arkTitle())
                             .foregroundStyle(DS.Color.text)
                             .padding(.top, 24)
@@ -536,8 +611,8 @@ struct AuthView: View {
                         ArkCard {
                             VStack(spacing: 14) {
                                 Picker("Mode", selection: $mode) {
-                                    ForEach(AuthMode.allCases) { 
-                                        Text($0.rawValue).tag($0) 
+                                    ForEach(AuthMode.allCases) {
+                                        Text(localized($0.titleKey)).tag($0)
                                     }
                                 }
                                 .pickerStyle(.segmented)
@@ -564,7 +639,7 @@ struct AuthView: View {
                                         if isBusy {
                                             ProgressView().tint(SwiftUI.Color(light: .white, dark: .black))
                                         }
-                                        Text(mode == .login ? "Login" : "Create Account")
+                                        Text(mode == .login ? localized("auth_login_submit") : localized("auth_create_account"))
                                     }
                                 }
                                 .buttonStyle(ArkPrimaryButton())
@@ -572,7 +647,7 @@ struct AuthView: View {
                             }
                         }
 
-                        Text("By continuing, you agree to our community rules.")
+                        Text(localized("auth_community_rules"))
                             .font(.arkBody(12))
                             .foregroundStyle(DS.Color.subtext)
                             .padding(.bottom, 8)
@@ -581,7 +656,7 @@ struct AuthView: View {
                     .padding(.bottom, 24)
                 }
             }
-            .navigationTitle("Sign In")
+            .navigationTitle(localized("auth_nav_title"))
             .toolbarTitleDisplayMode(.inline)
             .tint(DS.Color.accent1)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -694,6 +769,7 @@ struct SupabaseLoginView: View {
     @State private var password = ""
     @State private var message: String?
     @State private var isBusy = false
+    @State private var appleNonce: String?
     @AppStorage("session.user") private var currentUser: String = ""
     @AppStorage("userPreferredColorScheme") private var userPreferredColorScheme: String = "system"
     @Environment(\.colorScheme) var systemColorScheme
@@ -704,7 +780,7 @@ struct SupabaseLoginView: View {
                 DS.Color.bg.ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 16) {
-                        Text("Arkhaus Access")
+                        Text(localized("auth_arkhaus_access"))
                             .font(.arkTitle())
                             .foregroundStyle(DS.Color.text)
                             .padding(.top, 24)
@@ -712,14 +788,14 @@ struct SupabaseLoginView: View {
                         ArkCard {
                             VStack(spacing: 14) {
                                 Picker("Mode", selection: $mode) {
-                                    ForEach(AuthMode.allCases) { 
-                                        Text($0.rawValue)
-                                            .foregroundColor(DS.Color.text)
-                                            .tag($0) 
+                                    ForEach(AuthMode.allCases) {
+                                        Text(localized($0.titleKey)).tag($0)
                                     }
                                 }
                                 .pickerStyle(.segmented)
-                                .colorMultiply(DS.Color.accent1)
+                                .onAppear {
+                                    setupSegmentedControlAppearance()
+                                }
 
                                 VStack(spacing: 12) {
                                     if mode == .signup {
@@ -743,7 +819,7 @@ struct SupabaseLoginView: View {
                                         if isBusy { 
                                             ProgressView().tint(SwiftUI.Color(light: .white, dark: .black))
                                         }
-                                        Text(mode == .login ? "Login" : "Create Account")
+                                        Text(mode == .login ? localized("auth_login_submit") : localized("auth_create_account"))
                                     }
                                 }
                                 .buttonStyle(ArkPrimaryButton())
@@ -754,7 +830,7 @@ struct SupabaseLoginView: View {
                                     Rectangle()
                                         .fill(DS.Color.stroke)
                                         .frame(height: 1)
-                                    Text("or")
+                                    Text(localized("auth_or_divider"))
                                         .font(.arkBody(12))
                                         .foregroundStyle(DS.Color.subtext)
                                     Rectangle()
@@ -763,7 +839,53 @@ struct SupabaseLoginView: View {
                                 }
                                 .padding(.vertical, 6)
 
-                                // Google Sign-In
+                                SignInWithAppleButton(.signIn) { request in
+                                    let raw = randomNonceForAppleSignIn()
+                                    appleNonce = raw
+                                    request.requestedScopes = [.fullName, .email]
+                                    request.nonce = sha256HexForAppleNonce(raw)
+                                } onCompletion: { result in
+                                    switch result {
+                                    case .success(let authorization):
+                                        guard
+                                            let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                                            let tokenData = credential.identityToken,
+                                            let idToken = String(data: tokenData, encoding: .utf8),
+                                            let nonce = appleNonce
+                                        else {
+                                            message = localized("auth_apple_token_error")
+                                            return
+                                        }
+                                        Task {
+                                            isBusy = true
+                                            defer { isBusy = false }
+                                            do {
+                                                try await supa.signInWithApple(idToken: idToken, nonce: nonce)
+                                                if let uid = supa.client.auth.currentUser?.id {
+                                                    currentUser = uid.uuidString
+                                                }
+                                                if let full = credential.fullName {
+                                                    let parts = [full.givenName, full.familyName].compactMap { $0 }
+                                                    if !parts.isEmpty {
+                                                        try? await supa.ensureMyProfile(
+                                                            displayName: parts.joined(separator: " ")
+                                                        )
+                                                    }
+                                                }
+                                                message = nil
+                                            } catch {
+                                                message = error.localizedDescription
+                                            }
+                                        }
+                                    case .failure(let error):
+                                        message = messageForAppleAuthorizationFailure(error)
+                                    }
+                                }
+                                .signInWithAppleButtonStyle(systemColorScheme == .dark ? .white : .black)
+                                .frame(height: 50)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .disabled(isBusy)
+
                                 GoogleSignInButton {
                                     signInWithGoogle()
                                 }
@@ -772,7 +894,7 @@ struct SupabaseLoginView: View {
                             }
                         }
 
-                        Text("By continuing, you agree to our community rules.")
+                        Text(localized("auth_community_rules"))
                             .font(.arkBody(12))
                             .foregroundStyle(DS.Color.subtext)
                             .padding(.bottom, 8)
@@ -781,7 +903,7 @@ struct SupabaseLoginView: View {
                     .padding(.bottom, 24)
                 }
             }
-            .navigationTitle("Sign In")
+            .navigationTitle(localized("auth_nav_title"))
             .toolbarTitleDisplayMode(.inline)
             .tint(DS.Color.accent1)
             .toolbarBackground(.visible, for: .navigationBar)
