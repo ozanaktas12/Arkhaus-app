@@ -1,10 +1,12 @@
-
-
 # Arkhaus iOS App (SwiftUI) — *ogrenme*
 
-An iOS community app prototype built with **SwiftUI**. The project focuses on a clean UI, modular feature screens, and real-world integrations (auth, backend, push notifications, localization).
+A community iOS app built with **SwiftUI** and a **Supabase** backend: event
+discovery with **QR-based ticketing & check-in**, a server-side **points /
+rewards** system, news, announcements & polls, profiles, and an in-app word
+game — with role-based admin tools and full TR/EN localization.
 
-> **Repo note:** The Xcode project folder name is `ogrenme`, while the app concept/branding is **Arkhaus**.
+> **Repo note:** The Xcode project folder is named `ogrenme`; the app
+> concept/branding is **Arkhaus**.
 
 ---
 
@@ -14,100 +16,87 @@ An iOS community app prototype built with **SwiftUI**. The project focuses on a 
 |---|---|---|
 | ![Home](screenshots/arkhaus_home.png) | ![Events](screenshots/arkhaus_events.png) | ![News](screenshots/arkhaus_news.png) |
 
-| Profile | Settings | About |
+| Profile | Settings | Word Quiz |
 |---|---|---|
-| ![Profile](screenshots/arkhaus_profile.png) | ![Settings](screenshots/arkhaus_settings.png) | ![About](screenshots/arkhaus_about.png) |
-
-| Word Quiz |
-|---|
-| ![Word Quiz](screenshots/arkhaus_wordquiz.png) |
+| ![Profile](screenshots/arkhaus_profile.png) | ![Settings](screenshots/arkhaus_settings.png) | ![Word Quiz](screenshots/arkhaus_wordquiz.png) |
 
 ---
 
-## What’s inside
+## Features
 
-### Core product features
-- **Home feed**: entry point to key modules and community content.
-- **Events**: event discovery / listing UI.
-- **News**: dedicated news module (model + service + SwiftUI views).
-- **Profile**: user profile UI and related data handling.
-- **Settings**: app settings screen + preferences UX.
-- **About**: brand/community info screen.
-- **Mini-game (Word Quiz)**: a lightweight in-app game module.
-
-### Engineering highlights (what this repo demonstrates)
-- **SwiftUI-first architecture** with reusable UI components.
-- **Service layer pattern** for backend/data operations.
-- **Authentication integration** (Google Sign-In flow in app).
-- **Supabase integration** (client-side backend usage for auth/data).
-- **Push notification plumbing** (client-side token handling and app hooks).
-- **Localization (TR/EN)** using `Localizable.strings`.
-- **Config separation** via `.xcconfig` (environment-style configuration).
-- **Swift Package Manager** dependency management.
-
----
-
-## Tech Stack
-- **Swift**, **SwiftUI**
-- **Supabase** (Auth + Database)
-- **GoogleSignIn**
-- **APNs** (client-side handling)
-- **Swift Package Manager (SPM)**
+- **Events** — browse events, add to calendar (EventKit), cover images
+  (PhotosUI); admins create and manage events.
+- **QR event check-in** — users register for an event and receive a **QR
+  ticket** (generated with CoreImage); admins **scan it by camera**
+  (AVFoundation) to approve attendance. Registrations move through
+  `pending → approved / rejected` and are stored in Supabase
+  (`event_registrations`).
+- **Points & rewards** — a server-side points system via Supabase **RPC +
+  database triggers**: daily-login, session, daily-game, and event-attendance
+  rewards.
+- **News** — article feed backed by Supabase.
+- **Announcements & polls** — created by admins, secured with **Row-Level
+  Security**; users vote once per poll.
+- **Profile & account** — profile editing and full **account deletion**
+  (Supabase SQL flow).
+- **Word Quiz mini-game** — an in-app vocabulary game (SpriteKit + SwiftUI).
+- **Notifications** — in-app / local notifications (`UserNotifications`), with
+  the APNs remote-push layer scaffolded.
+- **Localization** — full **Turkish / English** support.
+- **Role-based admin** — admin panel for announcements and user roles.
 
 ---
 
-## Project Structure (high-level)
+## Tech stack
 
-> Exact folder names may vary, but the code is organized by feature + shared core utilities.
-
-- `Core/` — app-wide managers (e.g., backend manager)
-- `Services/` — network/backend services (auth, profile, etc.)
-- `Models/` — app models
-- `News/` — news feature (models/services/views)
-- `Notifications/` — push notification related code
-- `mini_game/` — word quiz module
-- `Config/` — build configuration (xcconfig)
-- `tr.lproj/` / `en.lproj/` — localization resources
+- **Language / UI:** Swift, SwiftUI, SpriteKit
+- **Backend:** Supabase (Auth, PostgreSQL, Row-Level Security, RPC, triggers,
+  Storage)
+- **Apple frameworks:** CoreImage (QR generation), AVFoundation (QR scanning),
+  EventKit, PhotosUI, UserNotifications
+- **Dependencies:** Swift Package Manager (`supabase-swift`)
+- **Config:** environment values injected via `.xcconfig` → `Info.plist`
 
 ---
 
-## Getting Started
+## Architecture
 
-### Requirements
-- Xcode (recommended: latest stable)
-- iOS Simulator or a physical device
+```
+ogrenme/
+├── Core/            # SupabaseManager (client, auth/session)
+├── Services/        # Auth, Profile, EventRegistration, Points
+├── Models/          # Codable domain models (Profile, …)
+├── News/            # Article model + service + view
+├── Notifications/   # NotificationManager, PushTokenManager
+├── mini_game/       # Word Quiz game (ViewModel, Views, questions JSON)
+├── Config/          # Development.xcconfig (not committed)
+└── *.swift          # Feature screens (Events, Announcements, Admin, Profile…)
+supabase_*.sql       # Schema & RLS: events, registrations, polls, points
+```
 
-### Run
-1. Open `ogrenme.xcodeproj` in Xcode
-2. Resolve Swift package dependencies (Xcode will prompt if needed)
-3. Select a simulator/device
-4. `⌘R` to run
-
----
-
-## Configuration Notes
-This project is structured to support external services (Supabase, Google Sign-In, push notifications). If you want to run it with your own backend credentials:
-- Prefer setting values through **`.xcconfig`** / build settings.
-- Avoid committing secrets to the repo.
-
----
-
-## Why this project matters (skills snapshot)
-This repository showcases:
-- Building a **multi-screen SwiftUI app** with consistent UI/UX
-- Integrating **real services** (auth + backend) instead of mock-only apps
-- Keeping code maintainable with **feature separation** and a **service layer**
-- Handling app concerns like **localization** and **notifications**
+Modular feature files with a dedicated **Services** layer over a single
+`SupabaseManager`; a small design system (`DesignSystem.swift`) keeps the UI
+consistent.
 
 ---
 
-## Roadmap (nice next steps)
-- UI polish & accessibility pass
-- Cleaner environment configuration (Debug/Release)
-- Expanded event interactions (RSVP, filtering)
-- Improved news pipeline (caching, pagination)
+## Getting started
+
+1. Clone the repo and open `ogrenme.xcodeproj` in Xcode.
+2. Create your own **Supabase** project and run the `supabase_*.sql` scripts
+   (events, `event_registrations`, polls/announcements, points system, storage
+   policies, account deletion).
+3. Add `ogrenme/Config/Development.xcconfig` with your keys (this file is
+   git-ignored):
+   ```
+   SUPABASE_URL = https://YOUR-PROJECT.supabase.co
+   SUPABASE_ANON_KEY = your-anon-key
+   ```
+4. Build & run on iOS 16+ (QR camera scanning needs a real device).
 
 ---
 
-## License
-Personal / educational project.
+## Author
+
+**Ozan Aktaş** — Software Engineering student & developer.
+Built as the ArkHaus community app.
